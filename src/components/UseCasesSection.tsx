@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { FileCode2, GitBranch, Layers, MoreVertical, ShieldCheck } from 'lucide-react';
+import { FileText, Layers, MoreVertical, RotateCcw, ShieldCheck } from 'lucide-react';
 
 const CARD_HILL_URL =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011352_4b303e86-b02b-4b54-b032-b156a30b93df.png&w=1600&q=88';
@@ -7,7 +7,7 @@ const CARD_HILL_URL =
 const CARD_GRASS_CLOSEUP_URL =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011418_dc4d707b-fbde-44d3-8e67-c8d60191cc44.png&w=1800&q=88';
 
-type TelemetryFilter = 'all' | 'path' | 'conpty';
+type TelemetryFilter = 'all' | 'safety' | 'tasks';
 
 const TELEMETRY_MODES: Record<
   TelemetryFilter,
@@ -26,8 +26,8 @@ const TELEMETRY_MODES: Record<
   }
 > = {
   all: {
-    label: 'All Guards',
-    metricName: 'Verification Check Trend',
+    label: 'All Activity',
+    metricName: 'Safety & Progress Check',
     accentColor: '#4ADE80',
     lineStroke: '#FFFFFF',
     unit: 'checks',
@@ -38,28 +38,28 @@ const TELEMETRY_MODES: Record<
     maxPct: 27,
     restPct: 18,
   },
-  path: {
-    label: 'Path Boundary',
-    metricName: 'Canonical Path Validations',
+  safety: {
+    label: 'Backup & Safety',
+    metricName: 'Automatic Backup Points Saved',
     accentColor: '#60A5FA',
     lineStroke: '#93C5FD',
-    unit: 'guards',
-    minVal: 42,
-    maxVal: 310,
-    restVal: 168,
+    unit: 'backups',
+    minVal: 24,
+    maxVal: 190,
+    restVal: 96,
     minPct: 6,
     maxPct: 32,
     restPct: 22,
   },
-  conpty: {
-    label: 'ConPTY Shell',
-    metricName: 'Supervised Command Runs',
+  tasks: {
+    label: 'Steps Done',
+    metricName: 'Completed Everyday Tasks',
     accentColor: '#FBBF24',
     lineStroke: '#FDE68A',
-    unit: 'runs',
-    minVal: 19,
-    maxVal: 184,
-    restVal: 96,
+    unit: 'tasks',
+    minVal: 18,
+    maxVal: 160,
+    restVal: 82,
     minPct: 5,
     maxPct: 24,
     restPct: 15,
@@ -86,7 +86,7 @@ function buildSplinePaths() {
 const { linePath: CURVE_LINE_PATH, areaPath: CURVE_AREA_PATH } = buildSplinePaths();
 
 export function UseCasesSection() {
-  // === CARD 1: SHADOW-GIT & CODE DIFF PHYSICS TOY ===
+  // === CARD 1: SAFE FILE EDITS & UNDO PHYSICS TOY ===
   const card1Ref = useRef<HTMLDivElement>(null);
   const [discPositions, setDiscPositions] = useState({
     ax: 13.5,
@@ -226,7 +226,7 @@ export function UseCasesSection() {
     setCard1Parallax({ x: 0, y: 0 });
   };
 
-  // === CARD 2: WEBVIEW2 & APPROVAL PIPELINE WITH KRYTH FOLLOWER ===
+  // === CARD 2: BUILT-IN SIDE BROWSER & APPROVAL FLOW ===
   const card2Ref = useRef<HTMLDivElement>(null);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [idlePulseStep, setIdlePulseStep] = useState(0);
@@ -276,9 +276,9 @@ export function UseCasesSection() {
   };
 
   const badgeText =
-    hoveredStep === 0 ? 'dom tree read' : hoveredStep === 2 ? 'guard verified' : 'patch ready';
+    hoveredStep === 0 ? 'reading page' : hoveredStep === 2 ? 'safe & approved' : 'ready to save';
 
-  // === CARD 3: COLOR-ADAPTIVE TELEMETRY SPLINE PANEL ===
+  // === CARD 3: CLEAR VISIBILITY & ACTIVITY CHART ===
   const card3Ref = useRef<HTMLDivElement>(null);
   const [telemetryMode, setTelemetryMode] = useState<TelemetryFilter>('all');
   const [curveT, setCurveT] = useState(0.56);
@@ -314,7 +314,6 @@ export function UseCasesSection() {
     ? Math.round(activeTelemetry.minPct + curveT * (activeTelemetry.maxPct - activeTelemetry.minPct))
     : activeTelemetry.restPct;
 
-  // Rod geometry in rems for Card 1
   const rodDx = discPositions.bx - discPositions.ax;
   const rodDy = discPositions.by - discPositions.ay;
   const rodDist = Math.hypot(rodDx, rodDy);
@@ -326,31 +325,28 @@ export function UseCasesSection() {
       className="bg-white px-[4.4rem] pt-[9.3rem] pb-[9rem] text-[#111827] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
     >
       <div className="mx-auto max-w-[136rem]">
-        {/* Crisp KRYTH pill badge */}
         <div className="inline-flex h-[3.6rem] items-center gap-[1rem] rounded-full bg-[#F2F3F5] pl-[0.4rem] pr-[1.6rem]">
           <span className="flex h-[2.8rem] w-[2.8rem] items-center justify-center rounded-full bg-[#165DFF] text-white">
             <Layers className="h-[1.4rem] w-[1.4rem]" strokeWidth={1.75} aria-hidden="true" />
           </span>
           <span className="text-[1.15rem] font-semibold tracking-[0.06em] text-[#111827]">
-            USE CASES
+            WHAT KRYTH DOES
           </span>
         </div>
 
-        {/* Bottom-aligned Header Row */}
         <div className="mt-[2.8rem] flex flex-col justify-between gap-[3rem] min-[901px]:flex-row min-[901px]:items-end">
           <h2 className="font-editorial text-[5.4rem] leading-[0.98] text-[#111827] max-[560px]:text-[4.2rem]">
-            One agent for
+            Built for real work
             <br />
-            every local workflow
+            on your computer
           </h2>
           <p className="max-w-[46.8rem] text-[2.15rem] leading-[1.35] text-[#454D5F]">
-            KRYTH pairs an inspectable Python runtime with isolated ConPTY shells, Shadow-Git checkpoints, and WebView2 tabs.
+            KRYTH helps you edit files safely, open websites in its side browser, and undo any change in one click.
           </p>
         </div>
 
-        {/* Cards Grid (Row 1 = 49.8 : 84.2 across Deep Cobalt & KRYTH Blue; Row 2 = Obsidian Cobalt Split) */}
         <div className="mt-[5.2rem] grid grid-cols-1 gap-[2.1rem] min-[901px]:grid-cols-[49.8fr_84.2fr]">
-          {/* CARD 1: CODE EDITING & SHADOW-GIT PHYSICS TOY */}
+          {/* CARD 1: SAFE FILE EDITS & ONE-CLICK UNDO */}
           <div
             ref={card1Ref}
             onPointerMove={handleCard1PointerMove}
@@ -360,10 +356,9 @@ export function UseCasesSection() {
             }}
             className="fm-card-dots relative h-[44.6rem] overflow-hidden p-[3.2rem] text-white select-none"
           >
-            {/* Subtle monospace surface tag */}
-            <div className="relative z-20 inline-flex items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1rem] py-[0.35rem] font-mono text-[1.05rem] text-white/90">
+            <div className="relative z-20 inline-flex items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1.1rem] py-[0.35rem] text-[1.08rem] font-medium text-white/95">
               <span className="h-[0.55rem] w-[0.55rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
-              <span>base_sha · resolve_path()</span>
+              <span>Automatic backup before edits</span>
             </div>
 
             <svg
@@ -376,7 +371,6 @@ export function UseCasesSection() {
               <circle cx="250" cy="180" r="210" stroke="rgba(255,255,255,0.12)" />
             </svg>
 
-            {/* Physics-coupled discs + rigid connecting rod */}
             <div className="relative h-[23.5rem] w-full">
               <div
                 aria-hidden="true"
@@ -390,10 +384,9 @@ export function UseCasesSection() {
                 className="pointer-events-none absolute h-[0.7rem] -translate-y-1/2 bg-white shadow-sm"
               />
 
-              {/* Disc A: 9.6rem white disc — Code Patch Engine */}
               <button
                 type="button"
-                aria-label="Grab and fling Code Patch disc"
+                aria-label="Drag file icon"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   try {
@@ -412,13 +405,12 @@ export function UseCasesSection() {
                 }}
                 className="absolute flex h-[9.6rem] w-[9.6rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white text-[#165DFF] shadow-[0_14px_34px_rgba(0,0,0,0.32)] active:cursor-grabbing"
               >
-                <FileCode2 className="h-[3.6rem] w-[3.6rem]" strokeWidth={1.75} aria-hidden="true" />
+                <FileText className="h-[3.6rem] w-[3.6rem]" strokeWidth={1.75} aria-hidden="true" />
               </button>
 
-              {/* Disc B: 7.4rem frosted KRYTH disc — Shadow-Git + Path Guard */}
               <button
                 type="button"
-                aria-label="Grab and fling Shadow-Git checkpoint disc"
+                aria-label="Drag undo backup icon"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   try {
@@ -438,23 +430,21 @@ export function UseCasesSection() {
                 className="absolute flex h-[7.4rem] w-[7.4rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-[#165DFF] bg-[#EEF4FF] text-[#111827] shadow-[0_14px_34px_rgba(0,0,0,0.32)] active:cursor-grabbing"
               >
                 <div className="relative flex items-center gap-[0.2rem]">
-                  <GitBranch className="h-[2.3rem] w-[2.3rem] text-[#165DFF]" strokeWidth={2} aria-hidden="true" />
+                  <RotateCcw className="h-[2.2rem] w-[2.2rem] text-[#165DFF]" strokeWidth={2} aria-hidden="true" />
                   <ShieldCheck className="h-[2.1rem] w-[2.1rem] text-[#16A34A]" strokeWidth={2} aria-hidden="true" />
                 </div>
               </button>
             </div>
 
-            {/* Centred Copy */}
             <div className="relative z-20 mx-auto max-w-[35rem] text-center">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
-                Code Editing &amp; Shadow-Git
+                Safe Edits &amp; Instant Undo
               </h3>
               <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/82">
-                Path-bounded diffs coupled directly to automatic pre-write checkpoints.
+                Update files with automatic backups saved before every edit—rewind anytime in one click.
               </p>
             </div>
 
-            {/* Parallax Grass Image fading into card base */}
             <div
               aria-hidden="true"
               style={{ transform: `translate3d(${card1Parallax.x}rem, ${card1Parallax.y}rem, 0)` }}
@@ -476,7 +466,7 @@ export function UseCasesSection() {
             />
           </div>
 
-          {/* CARD 2: WEBVIEW2 & GATE ROUTING (KRYTH Blue Accent Panel with Color-Coded Step Strips) */}
+          {/* CARD 2: BUILT-IN SIDE BROWSER & APPROVAL FLOW */}
           <div
             ref={card2Ref}
             onPointerMove={handleCard2PointerMove}
@@ -491,9 +481,7 @@ export function UseCasesSection() {
               className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18"
             />
 
-            {/* Row of 3 color-coded KRYTH pipeline step panels */}
             <div className="relative z-20 -ml-[3.5rem] mt-[1rem] flex items-center gap-0 overflow-visible max-[560px]:-ml-[1.2rem]">
-              {/* Step 1: Read */}
               <div
                 onMouseEnter={() => setHoveredStep(0)}
                 onMouseLeave={() => setHoveredStep(null)}
@@ -508,20 +496,19 @@ export function UseCasesSection() {
               >
                 <div className="flex items-center justify-between text-[1.08rem]">
                   <span
-                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] text-[0.98rem] font-semibold ${
                       hoveredStep === 0 ? 'bg-[#EEF4FF] text-[#165DFF]' : 'bg-white/15 text-[#BFDBFE]'
                     }`}
                   >
-                    Read · DOM
+                    1. Open
                   </span>
                   <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
                 <div className="mt-[0.8rem] text-[1.35rem] font-medium">
-                  Inspect repo &amp; DOM
+                  Reads page in side tab
                 </div>
               </div>
 
-              {/* Pulse Connector 1 */}
               <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
                 <span
                   className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
@@ -532,7 +519,6 @@ export function UseCasesSection() {
                 />
               </div>
 
-              {/* Step 2: Capture */}
               <div
                 onMouseEnter={() => setHoveredStep(1)}
                 onMouseLeave={() => setHoveredStep(null)}
@@ -547,20 +533,19 @@ export function UseCasesSection() {
               >
                 <div className="flex items-center justify-between text-[1.08rem]">
                   <span
-                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] text-[0.98rem] font-semibold ${
                       hoveredStep === 1 ? 'bg-[#F0FDF4] text-[#15803D]' : 'bg-[#16A34A]/30 text-[#BBF7D0]'
                     }`}
                   >
-                    WebView2
+                    2. Check
                   </span>
                   <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
                 <div className="mt-[0.8rem] text-[1.35rem] font-medium">
-                  Capture selector &amp; diff
+                  Finds what you asked for
                 </div>
               </div>
 
-              {/* Pulse Connector 2 */}
               <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
                 <span
                   className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
@@ -571,7 +556,6 @@ export function UseCasesSection() {
                 />
               </div>
 
-              {/* Step 3: Guard */}
               <div
                 onMouseEnter={() => setHoveredStep(2)}
                 onMouseLeave={() => setHoveredStep(null)}
@@ -586,22 +570,22 @@ export function UseCasesSection() {
               >
                 <div className="flex items-center justify-between text-[1.08rem]">
                   <span
-                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] text-[0.98rem] font-semibold ${
                       hoveredStep === 2 ? 'bg-[#FFFBEB] text-[#B45309]' : 'bg-[#D97706]/35 text-[#FDE68A]'
                     }`}
                   >
-                    Approve Gate
+                    3. Approve
                   </span>
                   <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
                 <div className="mt-[0.8rem] text-[1.35rem] font-medium">
-                  Verify patch &amp; bounds
+                  Asks before acting
                 </div>
                 <div className="mt-[1rem] flex flex-wrap gap-[0.5rem]">
-                  {['tab_id', 'path', 'sha', 'gate'].map((tag) => (
+                  {['preview', 'confirm', 'backup', 'save'].map((tag) => (
                     <span
                       key={tag}
-                      className="bg-[#0B0B0F] px-[0.7rem] py-[0.25rem] font-mono text-[1rem] text-white"
+                      className="bg-[#0B0B0F] px-[0.7rem] py-[0.25rem] text-[1rem] font-medium text-white"
                     >
                       {tag}
                     </span>
@@ -610,7 +594,6 @@ export function UseCasesSection() {
               </div>
             </div>
 
-            {/* Lagging Pointer Arrow + KRYTH Emblem Status Pill */}
             <div
               aria-hidden="true"
               style={{
@@ -626,21 +609,19 @@ export function UseCasesSection() {
                 <span className="flex h-[2.1rem] w-[2.1rem] items-center justify-center rounded-full bg-white p-[0.25rem]">
                   <img src="/brand/kryth-logo.png" alt="" className="h-full w-full object-contain" />
                 </span>
-                <span className="font-mono text-[1.08rem]">{badgeText}</span>
+                <span className="text-[1.08rem]">{badgeText}</span>
               </div>
             </div>
 
-            {/* Centred Copy */}
             <div className="relative z-20 mx-auto mt-[9.6rem] max-w-[52rem] text-center max-[560px]:mt-[10.4rem]">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
-                WebView2 &amp; Gate Routing
+                Built-in Side Browser
               </h3>
               <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/86">
-                Capture live DOM selectors, verify patch hashes, and streamline human approvals across steps.
+                KRYTH browses websites inside its own side window without stealing your mouse or personal browser tabs.
               </p>
             </div>
 
-            {/* Parallax Grass Hill */}
             <div
               aria-hidden="true"
               style={{ transform: `translate3d(${card2Parallax.x}rem, ${card2Parallax.y}rem, 0)` }}
@@ -662,7 +643,7 @@ export function UseCasesSection() {
             />
           </div>
 
-          {/* CARD 3 (FULL WIDTH ROW 2): ADAPTIVE TELEMETRY & GUARD COVERAGE PANEL */}
+          {/* CARD 3 (FULL WIDTH ROW 2): FULL VISIBILITY & PRIVACY */}
           <div
             ref={card3Ref}
             onPointerMove={handleCard3PointerMove}
@@ -682,20 +663,18 @@ export function UseCasesSection() {
               <rect x="40" y="36" width="320" height="180" stroke="rgba(255,255,255,0.12)" />
             </svg>
 
-            {/* Bottom-Left Title & Copy */}
             <div className="relative z-20 max-w-[38rem] self-end">
-              <div className="mb-[1.2rem] inline-flex items-center gap-[0.55rem] rounded-full border border-white/20 bg-white/10 px-[1rem] py-[0.35rem] font-mono text-[1rem] text-white/90">
-                <span>LOCAL TELEMETRY · ZERO UPLOAD</span>
+              <div className="mb-[1.2rem] inline-flex items-center gap-[0.55rem] rounded-full border border-white/20 bg-white/10 px-[1.1rem] py-[0.35rem] text-[1.05rem] font-medium text-white/95">
+                <span>Runs on your PC · Zero tracking</span>
               </div>
               <h3 className="text-[2.6rem] font-medium tracking-[-0.02em] text-white">
-                Verification &amp; Guard Coverage
+                Complete Clarity &amp; Control
               </h3>
               <p className="mt-[0.9rem] text-[1.7rem] leading-[1.35] text-white/84">
-                Inspect every workspace mutation, path check, and Shadow-Git snapshot the moment it runs.
+                See every file changed, every website visited, and every safety check pass right in front of you.
               </p>
             </div>
 
-            {/* Right 60% Color-Adaptive Telemetry Chart Panel */}
             <div className="relative z-20 mt-[2rem] w-full border border-white/18 bg-[#081640]/80 p-[2.4rem] backdrop-blur-xs min-[901px]:mt-0 min-[901px]:w-[60%] min-[901px]:self-start">
               <div className="flex flex-wrap items-start justify-between gap-[1.2rem]">
                 <div>
@@ -707,17 +686,16 @@ export function UseCasesSection() {
                     >
                       +{convPct}%
                     </span>
-                    <span className="text-[1.4rem] text-white/88">Verified Confidence</span>
+                    <span className="text-[1.4rem] text-white/88">Safety Confidence</span>
                   </div>
                 </div>
 
-                {/* Color-Adaptive Panel Filter Pills */}
                 <div
                   role="group"
-                  aria-label="Filter verification telemetry signal"
+                  aria-label="Filter safety metrics"
                   className="inline-flex flex-wrap items-center gap-[0.4rem] rounded-full border border-white/20 bg-white/8 p-[0.3rem]"
                 >
-                  {(['all', 'path', 'conpty'] as TelemetryFilter[]).map((mode) => {
+                  {(['all', 'safety', 'tasks'] as TelemetryFilter[]).map((mode) => {
                     const selected = telemetryMode === mode;
                     const cfg = TELEMETRY_MODES[mode];
                     return (
@@ -782,7 +760,6 @@ export function UseCasesSection() {
               </div>
             </div>
 
-            {/* Close-up Pink-Tipped Grass parallax background */}
             <div
               aria-hidden="true"
               style={{ transform: `translate3d(${card3Parallax.x}rem, ${card3Parallax.y}rem, 0)` }}

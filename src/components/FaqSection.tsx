@@ -4,33 +4,33 @@ import { ChevronDown } from 'lucide-react';
 const FAQ_ITEMS = [
   {
     id: 'what-is-kryth',
-    question: 'What is KRYTH and how is it built?',
+    question: 'What is KRYTH and who is it for?',
     answer:
-      'KRYTH is a native Windows desktop AI workspace pairing a Tauri 2 and Rust shell with a supervised Python runtime (kryth-bridge) and an embedded Microsoft Edge WebView2 browser.',
+      'KRYTH is a desktop AI assistant built natively for Windows 10 and 11. Anyone can ask KRYTH in plain English to organize or update files in a folder, run everyday computer tasks, or browse websites in its built-in side window.',
   },
   {
     id: 'control-modes',
-    question: 'How do I control what KRYTH is allowed to change?',
+    question: 'How do I stop the AI from changing things I do not want changed?',
     answer:
-      'Switch between Audit & Verify, Code & Diff, Browser Agent, and Autonomous modes. Canonical resolve_path() checks fail closed on ../ traversals, UNC paths, and external NTFS junctions.',
+      'KRYTH stays strictly inside the single folder you pick and lets you choose between Review Only, Ask Before Edits, Edit with Backups, or Auto Mode at any time. Personal folders elsewhere on your PC remain off-limits.',
   },
   {
     id: 'undo-rewind',
-    question: 'Can I undo edits and rewind checkpoints?',
+    question: 'Can I undo edits if I change my mind?',
     answer:
-      'Yes. Shadow-Git snapshots capture workspace state before writes, and base_sha disk checks pause mutations automatically if local edits occurred outside KRYTH.',
+      'Yes. Before KRYTH touches a file, it saves an automatic restore point so you can review before-and-after changes and roll back cleanly with a single click.',
   },
   {
     id: 'privacy-keys',
-    question: 'How are API keys stored and is telemetry collected?',
+    question: 'Does KRYTH spy on my work or require a paid subscription?',
     answer:
-      'Zero telemetry is collected. Provider keys stay encrypted in Windows Credential Manager and redact from bridge logs; prompts go only to your configured provider or local Ollama/LM Studio server.',
+      'Never. KRYTH collects zero telemetry or usage tracking and is free to download. Bring your own OpenAI, Gemini, Claude, or NVIDIA key (saved safely inside Windows), or run completely offline using Ollama or LM Studio.',
   },
   {
     id: 'smartscreen',
-    question: 'Why does Windows SmartScreen prompt on v0.1.0?',
+    question: 'Why does Windows Defender SmartScreen pop up when installing v0.1.0?',
     answer:
-      'v0.1.0 ships as an unsigned current-user NSIS build. Verify the SHA-256 checksum via Get-FileHash first, then choose More info and Run anyway.',
+      'Because v0.1.0 is an early release without a paid Microsoft signing certificate yet. After checking the safety code above if you wish, click “More info” and “Run anyway” to install cleanly for your Windows user account.',
   },
 ];
 
@@ -44,13 +44,16 @@ export function FaqSection() {
     >
       <div className="mx-auto grid max-w-[136rem] grid-cols-1 gap-[4rem] min-[901px]:grid-cols-[1fr_1.6fr]">
         <div>
+          <div className="mb-[1.8rem] inline-flex h-[3.2rem] items-center rounded-full border border-[#D0D4DC] bg-[#F5F5F7] px-[1.4rem] text-[1.1rem] font-semibold tracking-[0.06em] text-[#165DFF]">
+            COMMON QUESTIONS
+          </div>
           <h2 className="font-editorial text-[4.8rem] leading-[0.98] text-[#111827] max-[560px]:text-[3.8rem]">
             Frequently asked
             <br />
             questions
           </h2>
           <p className="mt-[1.4rem] max-w-[36rem] text-[1.55rem] leading-[1.45] text-[#454D5F]">
-            Permissions, Shadow-Git checkpoints, local privacy, and Windows installer verification.
+            Simple answers about safety, one-click backups, AI accounts, and installing on Windows.
           </p>
         </div>
 
@@ -69,7 +72,7 @@ export function FaqSection() {
                     <span className="text-[1.75rem] font-medium text-[#111827]">{item.question}</span>
                     <span
                       className={`flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-full border border-[#D0D4DC] transition-transform duration-150 ${
-                        isOpen ? 'rotate-180 bg-[#165DFF] border-[#165DFF] text-white' : 'bg-[#F5F5F7] text-[#111827]'
+                        isOpen ? 'rotate-180 border-[#165DFF] bg-[#165DFF] text-white' : 'bg-[#F5F5F7] text-[#111827]'
                       }`}
                     >
                       <ChevronDown className="h-[1.5rem] w-[1.5rem]" aria-hidden="true" />
@@ -77,7 +80,7 @@ export function FaqSection() {
                   </button>
                 </h3>
                 <div hidden={!isOpen} className="pb-[2rem] pr-[4rem]">
-                  <p className="text-[1.45rem] leading-[1.5] text-[#454D5F]">{item.answer}</p>
+                  <p className="text-[1.48rem] leading-[1.55] text-[#454D5F]">{item.answer}</p>
                 </div>
               </div>
             );

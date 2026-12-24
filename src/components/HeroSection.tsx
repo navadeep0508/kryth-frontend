@@ -1,24 +1,32 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import {
-  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  AtSign,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Database,
+  Eye,
+  EyeOff,
   FileCode2,
-  GitBranch,
+  FileText,
+  FolderOpen,
   Globe,
   Layers,
-  MoreVertical,
-  Move,
-  OctagonX,
-  PanelLeftClose,
-  Pencil,
+  Minus,
+  PanelRightClose,
+  PanelRightOpen,
+  Paperclip,
   Play,
   Plus,
-  RefreshCw,
   RotateCcw,
-  RotateCw,
   Search,
+  Settings,
   ShieldCheck,
+  Sparkles,
+  Square,
   Terminal,
   Workflow,
   X,
@@ -26,76 +34,81 @@ import {
 import { GrassHillsCanvas } from './GrassHillsCanvas';
 import { RELEASE } from '../data/releaseData';
 
-type StepId = 'plan' | 'gate' | 'verify';
 type PanelSurface = 'light' | 'cobalt' | 'obsidian';
-type SidebarModule = 'Automations' | 'WebView2' | 'Diff & Git' | 'ConPTY Shell';
+type CenterView = 'execution' | 'home' | 'settings';
+type RightTab = 'browser' | 'diff' | 'conpty';
+type ControlMode = 'Ask Before Edits' | 'Edit with Backups' | 'Browser Mode' | 'Auto Mode';
 
-interface StepNodePos {
-  id: StepId;
-  x: number;
-  y: number;
+interface ActionStepItem {
+  id: string;
+  label: string;
+  detail: string;
+  duration: string;
+  targetTab: RightTab;
+  tag: string;
 }
 
-const INITIAL_NODES: Record<StepId, StepNodePos> = {
-  plan: { id: 'plan', x: 22, y: 38 },
-  gate: { id: 'gate', x: 236, y: 16 },
-  verify: { id: 'verify', x: 248, y: 82 },
-};
-
-const MODULE_PRESETS: Record<
-  SidebarModule,
+const DEFAULT_STEPS: ActionStepItem[] = [
   {
-    title: string;
-    breadcrumb: string;
-    planLabel: string;
-    gateLabel: string;
-    verifyLabel: string;
-    inspectorTitle: string;
-    inspectorField: string;
-    nextStep: string;
-  }
-> = {
-  Automations: {
-    title: 'Workspace Patch Flow',
-    breadcrumb: 'kci / Automations',
-    planLabel: 'Inspect repo & resolve_path()',
-    gateLabel: 'Approve ConPTY shell',
-    verifyLabel: 'Verify diff & pytest',
-    inspectorTitle: 'Diff & Guard',
-    inspectorField: 'apply_patch · tokens.css (+8 -2)',
-    nextStep: 'Run pytest & snapshot diff',
+    id: 's1',
+    label: 'Opened page',
+    detail: 'Side browser preview loaded',
+    duration: 'Ready',
+    targetTab: 'browser',
+    tag: 'Browser',
   },
-  WebView2: {
-    title: 'DOM Selector Workflow',
-    breadcrumb: 'kci / WebView2 Tab 02',
-    planLabel: 'Read DOM accessibility tree',
-    gateLabel: 'Pause for login cookie',
-    verifyLabel: 'Capture viewport screenshot',
-    inspectorTitle: 'Browser Guard',
-    inspectorField: 'agent_control: Isolated pointer',
-    nextStep: 'Commit DOM selector action',
+  {
+    id: 's2',
+    label: 'Read folder',
+    detail: '4 project files reviewed',
+    duration: 'Done',
+    targetTab: 'diff',
+    tag: 'Backup',
   },
-  'Diff & Git': {
-    title: 'Shadow-Git Checkpoint',
-    breadcrumb: 'kci / Shadow-Git',
-    planLabel: 'Hash base_sha pre-write',
-    gateLabel: 'Block external traversal',
-    verifyLabel: 'Rewind clean snapshot',
-    inspectorTitle: 'Path Boundary',
-    inspectorField: 'resolve_path(): Canonical OK',
-    nextStep: 'Stage clean workspace diff',
+  {
+    id: 's3',
+    label: 'Saved edit',
+    detail: 'Updated homepage headline & spacing',
+    duration: 'Done',
+    targetTab: 'diff',
+    tag: 'Changes',
   },
-  'ConPTY Shell': {
-    title: 'Supervised Command Run',
-    breadcrumb: 'kci / ConPTY Term',
-    planLabel: 'Spawn bounded PowerShell',
-    gateLabel: 'Confirm destructive flag',
-    verifyLabel: 'Stream exit code & tests',
-    inspectorTitle: 'Shell Audit',
-    inspectorField: 'xterm · utf8 · 18ms latency',
-    nextStep: 'Report verified exit status',
+  {
+    id: 's4',
+    label: 'Verified',
+    detail: 'All links & layout checks passed',
+    duration: 'Passed',
+    targetTab: 'conpty',
+    tag: 'Summary',
   },
-};
+];
+
+const HOME_STARTERS = [
+  {
+    title: 'Explain a folder',
+    desc: 'Scan files on your PC and summarize how everything works in simple words.',
+    prompt: 'Look through my project folder and explain how the main files work.',
+    tab: 'diff' as RightTab,
+  },
+  {
+    title: 'Fix mistakes safely',
+    desc: 'Find issues in your files, apply clean fixes, and show before-and-after changes.',
+    prompt: 'Check for broken layout spacing, fix it, and save a backup point.',
+    tab: 'diff' as RightTab,
+  },
+  {
+    title: 'Browse a website',
+    desc: 'Open any page in the built-in browser window without taking over your mouse.',
+    prompt: 'Open the preview page in the side browser and check that text is clear.',
+    tab: 'browser' as RightTab,
+  },
+  {
+    title: 'Check & review work',
+    desc: 'Verify recent changes and keep a one-click restore point ready anytime.',
+    prompt: 'Verify recent updates and confirm our backup restore point is ready.',
+    tab: 'conpty' as RightTab,
+  },
+] as const;
 
 const SURFACE_THEMES: Record<
   PanelSurface,
@@ -104,134 +117,113 @@ const SURFACE_THEMES: Record<
     swatch: string;
     shellBg: string;
     shellBorder: string;
+    titlebarBg: string;
     sidebarBg: string;
     sidebarBorder: string;
-    sidebarText: string;
-    sidebarMuted: string;
-    activeNavBg: string;
-    activeNavText: string;
-    topbarBg: string;
-    topbarText: string;
-    topbarMuted: string;
-    dotGridClass: string;
-    floatingBarBg: string;
-    floatingBarText: string;
+    textPrimary: string;
+    textSecondary: string;
+    textMuted: string;
+    subtleBg: string;
+    selectedBg: string;
+    selectedText: string;
     cardBg: string;
     cardBorder: string;
-    cardText: string;
-    inspectorBg: string;
-    inspectorFieldBg: string;
-    connectorStroke: string;
-    pillBorder: string;
+    composerBg: string;
+    composerBorder: string;
   }
 > = {
   light: {
     label: 'Light',
     swatch: '#FFFFFF',
     shellBg: '#FFFFFF',
-    shellBorder: 'rgba(17, 24, 39, 0.12)',
+    shellBorder: 'rgba(17, 24, 39, 0.14)',
+    titlebarBg: '#FFFFFF',
     sidebarBg: '#F9FAFB',
     sidebarBorder: '#E5E6EB',
-    sidebarText: '#111827',
-    sidebarMuted: '#6B7280',
-    activeNavBg: '#EEF4FF',
-    activeNavText: '#165DFF',
-    topbarBg: '#FFFFFF',
-    topbarText: '#111827',
-    topbarMuted: '#6B7280',
-    dotGridClass: 'fm-dash-dots-light',
-    floatingBarBg: '#FFFFFF',
-    floatingBarText: '#111827',
+    textPrimary: '#1D1D1F',
+    textSecondary: '#454D5F',
+    textMuted: '#6B7280',
+    subtleBg: '#F2F3F5',
+    selectedBg: '#EEF4FF',
+    selectedText: '#165DFF',
     cardBg: '#FFFFFF',
-    cardBorder: 'rgba(17, 24, 39, 0.12)',
-    cardText: '#111827',
-    inspectorBg: '#FFFFFF',
-    inspectorFieldBg: '#F9FAFB',
-    connectorStroke: '#165DFF',
-    pillBorder: '#E5E6EB',
+    cardBorder: '#E5E6EB',
+    composerBg: '#FFFFFF',
+    composerBorder: '#D0D4DC',
   },
   cobalt: {
     label: 'Cobalt',
     swatch: '#165DFF',
-    shellBg: '#0E2D85',
-    shellBorder: 'rgba(255, 255, 255, 0.18)',
-    sidebarBg: '#0A2269',
+    shellBg: '#0C287A',
+    shellBorder: 'rgba(255, 255, 255, 0.2)',
+    titlebarBg: '#091F62',
+    sidebarBg: '#0A226B',
     sidebarBorder: 'rgba(255, 255, 255, 0.14)',
-    sidebarText: '#FFFFFF',
-    sidebarMuted: 'rgba(255, 255, 255, 0.68)',
-    activeNavBg: 'rgba(22, 93, 255, 0.45)',
-    activeNavText: '#FFFFFF',
-    topbarBg: '#0B2776',
-    topbarText: '#FFFFFF',
-    topbarMuted: 'rgba(255, 255, 255, 0.68)',
-    dotGridClass: 'fm-dash-dots-cobalt',
-    floatingBarBg: '#091E5A',
-    floatingBarText: '#FFFFFF',
-    cardBg: '#1237A1',
-    cardBorder: 'rgba(255, 255, 255, 0.24)',
-    cardText: '#FFFFFF',
-    inspectorBg: '#091E5A',
-    inspectorFieldBg: '#0E2D85',
-    connectorStroke: '#93C5FD',
-    pillBorder: 'rgba(255, 255, 255, 0.22)',
+    textPrimary: '#FFFFFF',
+    textSecondary: 'rgba(255, 255, 255, 0.84)',
+    textMuted: 'rgba(255, 255, 255, 0.65)',
+    subtleBg: 'rgba(255, 255, 255, 0.1)',
+    selectedBg: 'rgba(22, 93, 255, 0.45)',
+    selectedText: '#FFFFFF',
+    cardBg: 'rgba(255, 255, 255, 0.08)',
+    cardBorder: 'rgba(255, 255, 255, 0.18)',
+    composerBg: '#081C56',
+    composerBorder: 'rgba(255, 255, 255, 0.25)',
   },
   obsidian: {
-    label: 'Obsidian',
+    label: 'Dark',
     swatch: '#0F172A',
     shellBg: '#0F172A',
-    shellBorder: 'rgba(148, 163, 184, 0.2)',
+    shellBorder: 'rgba(148, 163, 184, 0.22)',
+    titlebarBg: '#0B1120',
     sidebarBg: '#0B1120',
     sidebarBorder: '#1E293B',
-    sidebarText: '#F8FAFC',
-    sidebarMuted: '#94A3B8',
-    activeNavBg: 'rgba(22, 93, 255, 0.25)',
-    activeNavText: '#60A5FA',
-    topbarBg: '#111827',
-    topbarText: '#F8FAFC',
-    topbarMuted: '#94A3B8',
-    dotGridClass: 'fm-dash-dots-obsidian',
-    floatingBarBg: '#1E293B',
-    floatingBarText: '#F8FAFC',
-    cardBg: '#1E293B',
-    cardBorder: '#334155',
-    cardText: '#F8FAFC',
-    inspectorBg: '#111827',
-    inspectorFieldBg: '#1E293B',
-    connectorStroke: '#60A5FA',
-    pillBorder: '#334155',
+    textPrimary: '#F8FAFC',
+    textSecondary: '#CBD5E1',
+    textMuted: '#94A3B8',
+    subtleBg: '#1E293B',
+    selectedBg: 'rgba(22, 93, 255, 0.28)',
+    selectedText: '#93C5FD',
+    cardBg: '#111827',
+    cardBorder: '#1E293B',
+    composerBg: '#111827',
+    composerBorder: '#334155',
   },
 };
 
-const KRYTH_CAPABILITIES = [
+const USER_BENEFITS_MARQUEE = [
   {
-    name: 'WebView2',
+    name: 'Built-in Browser',
     glyph: 'M10 2a8 8 0 1 0 0 16a8 8 0 0 0 0-16zm0 2.5a5.5 5.5 0 0 1 4.9 3H5.1A5.5 5.5 0 0 1 10 4.5zM4.6 9.5h10.8a5.6 5.6 0 0 1 0 2H4.6a5.6 5.6 0 0 1 0-2zm.5 4h9.8A5.5 5.5 0 0 1 10 15.5a5.5 5.5 0 0 1-4.9-2z',
   },
   {
-    name: 'ConPTY Shell',
-    glyph: 'M3 4h14v12H3V4zm2 2v8h10V6H5zm1.5 2L9 10l-2.5 2l1 1l3.5-3L7.5 7l-1 1zm4 3.5H13V13h-2.5v-1.5z',
-  },
-  {
-    name: 'Shadow-Git',
+    name: 'One-Click Undo',
     glyph: 'M6 3a2.5 2.5 0 1 0 .8 4.9v4.2a2.5 2.5 0 1 0 1.6 0V9.4c.5.4 1.3.6 2.1.6h1a2.5 2.5 0 1 0 0-1.6h-1c-1.1 0-1.9-.6-2.1-1.3V7.9A2.5 2.5 0 0 0 6 3z',
   },
   {
-    name: 'Path Guard',
-    glyph: 'M10 2l6 2.5v4.8c0 3.9-2.5 7.4-6 8.7c-3.5-1.3-6-4.8-6-8.7V4.5L10 2zm0 4.2l-3.2 1.3v2.4c0 2.1 1.3 4 3.2 4.8c1.9-.8 3.2-2.7 3.2-4.8V7.5L10 6.2z',
-  },
-  {
-    name: 'Patch Diffs',
+    name: 'Safe File Edits',
     glyph: 'M4 3h8l4 4v10H4V3zm2 2v10h8V8h-3V5H6zm2 4h4v1.5H8V9zm0 3h4v1.5H8V12z',
   },
   {
-    name: 'PyBridge WS',
+    name: 'Folder Privacy',
+    glyph: 'M10 2l6 2.5v4.8c0 3.9-2.5 7.4-6 8.7c-3.5-1.3-6-4.8-6-8.7V4.5L10 2zm0 4.2l-3.2 1.3v2.4c0 2.1 1.3 4 3.2 4.8c1.9-.8 3.2-2.7 3.2-4.8V7.5L10 6.2z',
+  },
+  {
+    name: 'Run Tasks Fast',
+    glyph: 'M3 4h14v12H3V4zm2 2v8h10V6H5zm1.5 2L9 10l-2.5 2l1 1l3.5-3L7.5 7l-1 1zm4 3.5H13V13h-2.5v-1.5z',
+  },
+  {
+    name: 'Your AI Choice',
     glyph: 'M4 6a2 2 0 0 1 2-2h3v2H6v8h3v2H6a2 2 0 0 1-2-2V6zm7-2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-3v-2h3V6h-3V4zm-3 5h4v2H8V9z',
   },
 ] as const;
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onOpenDocs: () => void;
+}
+
+export function HeroSection({ onOpenDocs }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
-  const canvasAreaRef = useRef<HTMLDivElement>(null);
   const dashRef = useRef<HTMLDivElement>(null);
 
   const [cursorNorm, setCursorNorm] = useState({ x: 0.5, y: 0.5 });
@@ -239,27 +231,22 @@ export function HeroSection() {
   const currentTiltRef = useRef({ rx: 0, ry: 0, lift: 0 });
 
   const [surface, setSurface] = useState<PanelSurface>('light');
-  const [activeModule, setActiveModule] = useState<SidebarModule>('Automations');
-  const [nodes, setNodes] = useState(INITIAL_NODES);
-  const [draggingId, setDraggingId] = useState<StepId | null>(null);
-  const [hasDraggedOnce, setHasDraggedOnce] = useState(false);
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving'>('saved');
-  const [zoomPct, setZoomPct] = useState(80);
-  const [published, setPublished] = useState(false);
+  const [activeNav, setActiveNav] = useState<'Search' | 'Tasks' | 'Addons' | 'Backups' | 'Settings'>('Tasks');
+  const [activeFolder, setActiveFolder] = useState<'website-project' | 'daily-notes'>('website-project');
+  const [centerView, setCenterView] = useState<CenterView>('execution');
   const [rightOpen, setRightOpen] = useState(true);
-
-  const dragMetaRef = useRef<{
-    id: StepId;
-    startClientX: number;
-    startClientY: number;
-    origX: number;
-    origY: number;
-  } | null>(null);
+  const [rightTab, setRightTab] = useState<RightTab>('browser');
+  const [showThinking, setShowThinking] = useState(false);
+  const [controlMode, setControlMode] = useState<ControlMode>('Edit with Backups');
+  const [promptText, setPromptText] = useState('');
+  const [activePromptBubble, setActivePromptBubble] = useState(
+    'Update my website headline cleanly and check it in the side browser'
+  );
+  const [steps, setSteps] = useState<ActionStepItem[]>(DEFAULT_STEPS);
+  const [runState, setRunState] = useState<'completed' | 'running'>('completed');
 
   const theme = SURFACE_THEMES[surface];
-  const preset = MODULE_PRESETS[activeModule];
 
-  // Smooth 8% per-frame 3D dashboard tilt & lift
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
@@ -298,81 +285,50 @@ export function HeroSection() {
     targetTiltRef.current = { rx: 0, ry: 0, lift: 0 };
   };
 
-  const handleStepPointerDown = (e: PointerEvent<HTMLDivElement>, id: StepId) => {
-    e.stopPropagation();
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Ignore synthetic events
-    }
-    setDraggingId(id);
-    setHasDraggedOnce(true);
-    dragMetaRef.current = {
-      id,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      origX: nodes[id].x,
-      origY: nodes[id].y,
-    };
-  };
-
-  const handleStepPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const meta = dragMetaRef.current;
-    if (!meta || meta.id !== draggingId) return;
-
-    const area = canvasAreaRef.current;
-    const scaleFactor = zoomPct / 80;
-    const dx = (e.clientX - meta.startClientX) / scaleFactor;
-    const dy = (e.clientY - meta.startClientY) / scaleFactor;
-
-    const maxX = area ? Math.max(220, area.clientWidth / scaleFactor - 190) : 430;
-    const maxY = area ? Math.max(140, area.clientHeight / scaleFactor - 76) : 220;
-
-    const nextX = Math.max(8, Math.min(maxX, meta.origX + dx));
-    const nextY = Math.max(10, Math.min(maxY, meta.origY + dy));
-
-    setNodes((prev) => ({
-      ...prev,
-      [meta.id]: { id: meta.id, x: nextX, y: nextY },
-    }));
-  };
-
-  const handleStepPointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    if (!dragMetaRef.current) return;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Ignore
-    }
-    dragMetaRef.current = null;
-    setDraggingId(null);
-    setSaveStatus('saving');
-    window.setTimeout(() => setSaveStatus('saved'), 650);
-  };
-
-  const resetWorkflow = () => {
-    setNodes(INITIAL_NODES);
-    setZoomPct(80);
-    setPublished(false);
+  const triggerTaskRun = (submittedPrompt: string, focusTab: RightTab = 'browser') => {
+    const cleaned = submittedPrompt.trim();
+    if (!cleaned) return;
+    setActivePromptBubble(cleaned);
+    setCenterView('execution');
+    setActiveNav('Tasks');
     setRightOpen(true);
-    setSaveStatus('saving');
-    window.setTimeout(() => setSaveStatus('saved'), 450);
+    setRightTab(focusTab);
+    setRunState('running');
+    setPromptText('');
+
+    window.setTimeout(() => {
+      setSteps([
+        {
+          id: `run-${Date.now()}-1`,
+          label: focusTab === 'browser' ? 'Opened page' : focusTab === 'conpty' ? 'Checked' : 'Read folder',
+          detail:
+            focusTab === 'browser'
+              ? 'Page preview verified in side tab'
+              : focusTab === 'conpty'
+                ? 'All tasks completed cleanly'
+                : 'Scanned folder & saved backup point',
+          duration: 'Done',
+          targetTab: focusTab,
+          tag: focusTab === 'browser' ? 'Browser' : focusTab === 'conpty' ? 'Summary' : 'Changes',
+        },
+        ...DEFAULT_STEPS.slice(1, 3),
+      ]);
+      setRunState('completed');
+    }, 520);
   };
 
-  const buildCurve = (fromX: number, fromY: number, toX: number, toY: number) => {
-    const dx = Math.max(42, Math.abs(toX - fromX) * 0.55);
-    return `M ${fromX} ${fromY} C ${fromX + dx} ${fromY}, ${toX - dx} ${toY}, ${toX} ${toY}`;
+  const handleComposerSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!promptText.trim()) return;
+    const lowered = promptText.toLowerCase();
+    const target: RightTab =
+      lowered.includes('browser') || lowered.includes('page') || lowered.includes('web')
+        ? 'browser'
+        : lowered.includes('check') || lowered.includes('verify')
+          ? 'conpty'
+          : 'diff';
+    triggerTaskRun(promptText, target);
   };
-
-  const planOutX = nodes.plan.x + 178;
-  const planOutY = nodes.plan.y + 32;
-  const gateInX = nodes.gate.x;
-  const gateInY = nodes.gate.y + 18;
-  const verifyInX = nodes.verify.x;
-  const verifyInY = nodes.verify.y + 28;
-  const canvasScale = zoomPct / 80;
 
   return (
     <section
@@ -405,25 +361,54 @@ export function HeroSection() {
             aria-label="Primary"
             className="ml-[8.6rem] hidden items-center gap-[2.7rem] max-[900px]:hidden md:flex"
           >
-            {[
-              { label: 'Product', href: '#product' },
-              { label: 'Use cases', href: '#use-cases' },
-              { label: 'Workspace', href: '#workspace-canvas' },
-              { label: 'Release', href: '#download' },
-              { label: 'FAQ', href: '#faq' },
-            ].map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
-              >
-                {item.label}
-              </a>
-            ))}
+            <a
+              href="#product"
+              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
+            >
+              Product
+            </a>
+            <a
+              href="#use-cases"
+              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
+            >
+              Features
+            </a>
+            <a
+              href="/docs"
+              onClick={(e) => {
+                e.preventDefault();
+                onOpenDocs();
+              }}
+              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
+            >
+              Docs
+            </a>
+            <a
+              href="#download"
+              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
+            >
+              Download
+            </a>
+            <a
+              href="#faq"
+              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
+            >
+              FAQ
+            </a>
           </nav>
         </div>
 
         <div className="flex items-center gap-[1rem]">
+          <a
+            href="/docs"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenDocs();
+            }}
+            className="inline-flex h-[4.2rem] items-center rounded-full border border-white/28 px-[1.8rem] text-[1.3rem] font-medium text-white transition-colors hover:bg-white/10 md:hidden"
+          >
+            Docs
+          </a>
           <a
             href={RELEASE.repositoryUrl}
             target="_blank"
@@ -441,8 +426,8 @@ export function HeroSection() {
         </div>
       </header>
 
-      {/* Centred Editorial Copy Block */}
-      <div className="relative z-30 mx-auto mt-[3.4rem] flex max-w-[78rem] flex-col items-center px-[2rem] text-center max-[560px]:mt-[2.8rem]">
+      {/* Centred User-Friendly Copy Block */}
+      <div className="relative z-30 mx-auto mt-[3rem] flex max-w-[78rem] flex-col items-center px-[2rem] text-center max-[560px]:mt-[2.4rem]">
         <div
           style={{ animationDelay: '0s' }}
           className="fm-rise inline-flex h-[3.1rem] items-center gap-[0.9rem] rounded-full border border-white/30 bg-white/10 pl-[0.4rem] pr-[1.4rem]"
@@ -451,575 +436,765 @@ export function HeroSection() {
             <Layers className="h-[1.3rem] w-[1.3rem]" strokeWidth={2} aria-hidden="true" />
           </span>
           <span className="text-[1.08rem] font-medium tracking-[0.04em] text-white">
-            NATIVE WINDOWS WORKSPACE · {RELEASE.versionTag.toUpperCase()}
+            WINDOWS DESKTOP APP · {RELEASE.versionTag.toUpperCase()}
           </span>
         </div>
 
         <h1
           style={{ animationDelay: '0.07s' }}
-          className="fm-rise font-editorial mt-[2.1rem] text-[6.5rem] leading-[0.99] text-white max-[560px]:text-[4.6rem]"
+          className="fm-rise font-editorial mt-[1.9rem] text-[6.5rem] leading-[0.99] text-white max-[560px]:text-[4.6rem]"
         >
-          One workspace that
+          One smart assistant
           <br />
-          acts across your stack
+          that works on your PC
         </h1>
 
         <p
           style={{ animationDelay: '0.14s' }}
-          className="fm-rise mt-[1.6rem] max-w-[54rem] text-[1.42rem] leading-[1.45] text-white/88"
+          className="fm-rise mt-[1.5rem] max-w-[54rem] text-[1.42rem] leading-[1.45] text-white/88"
         >
-          Ask <span translate="no">KRYTH</span> in plain English to inspect repos, patch files with live diffs, run <span translate="no">ConPTY</span> shells, and drive <span translate="no">WebView2</span> tabs locally on Windows.
+          Ask <span translate="no">KRYTH</span> in plain English to organize or edit your files, run tasks for you, and browse websites side by side—with built-in backups and full control.
         </p>
 
         <div
           style={{ animationDelay: '0.21s' }}
-          className="fm-rise mt-[2.3rem] flex flex-wrap items-center justify-center gap-[2rem] max-[560px]:flex-col max-[560px]:gap-[1.2rem]"
+          className="fm-rise mt-[2.1rem] flex flex-wrap items-center justify-center gap-[1.8rem] max-[560px]:flex-col max-[560px]:gap-[1.1rem]"
         >
           <a
             href="#use-cases"
             className="inline-flex h-[4rem] items-center justify-center bg-[#0B0B0F] px-[2.2rem] text-[1.3rem] font-medium text-white transition-colors hover:bg-[#171A24]"
           >
-            Explore Use Cases
+            See What It Does
           </a>
           <a
             href="#download"
             className="inline-flex items-center gap-[0.7rem] text-[1.3rem] font-medium text-white/95 transition-opacity hover:opacity-80"
           >
             <Play className="h-[1.15rem] w-[1.15rem] fill-white" aria-hidden="true" />
-            <span>Download Windows {RELEASE.versionTag} ({RELEASE.size})</span>
+            <span>Download for Windows ({RELEASE.size})</span>
+          </a>
+          <a
+            href="/docs"
+            onClick={(e) => {
+              e.preventDefault();
+              onOpenDocs();
+            }}
+            className="inline-flex items-center gap-[0.45rem] border-b border-white/40 pb-[0.15rem] text-[1.25rem] font-medium text-white/90 transition-colors hover:border-white hover:text-white"
+          >
+            <span>User Guide</span>
+            <ArrowRight className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
           </a>
         </div>
       </div>
 
-      {/* Interactive Tilting & Surface-Adaptive KRYTH Dashboard (behind hills on bottom) */}
+      {/* Authentic KRYTH Desktop App Window (3-pane interactive preview) */}
       <div
         id="workspace-canvas"
-        className="fm-dash-rise absolute left-1/2 top-[44.5rem] z-10 w-[98rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[48rem] max-[560px]:w-[42rem]"
+        className="fm-dash-rise absolute left-1/2 top-[43.2rem] z-10 w-[104rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[48.5rem] max-[560px]:w-[42rem]"
       >
         <div
           ref={dashRef}
           style={{
             backgroundColor: theme.shellBg,
             borderColor: theme.shellBorder,
+            color: theme.textPrimary,
             transform: 'perspective(160rem) rotateX(0deg) rotateY(0deg)',
             boxShadow: '0 3.2rem 8rem -1.2rem rgba(9, 24, 92, 0.58)',
           }}
-          className="grid h-[47rem] w-full grid-cols-[18rem_1fr] overflow-hidden border text-left transition-colors duration-200 max-[560px]:h-[42rem] max-[560px]:grid-cols-[12.8rem_1fr]"
+          className="flex h-[48.5rem] w-full flex-col overflow-hidden border text-left transition-colors duration-200 max-[560px]:h-[42.5rem]"
         >
-          {/* Left KRYTH NavRail Sidebar */}
-          <aside
+          {/* KRYTH Desktop Titlebar */}
+          <div
             style={{
-              backgroundColor: theme.sidebarBg,
+              backgroundColor: theme.titlebarBg,
               borderColor: theme.sidebarBorder,
-              color: theme.sidebarText,
+              backgroundImage:
+                surface === 'light'
+                  ? 'radial-gradient(45% 180% at 52% 0%, rgba(22, 163, 74, 0.08), rgba(22, 93, 255, 0.06) 50%, transparent 100%)'
+                  : undefined,
             }}
-            className="flex flex-col border-r p-[1.2rem] transition-colors duration-200 max-[560px]:p-[0.9rem]"
+            className="flex h-[3.2rem] shrink-0 items-center justify-between border-b px-[1.2rem]"
           >
-            <div className="flex items-center justify-between px-[0.4rem] py-[0.3rem]">
-              <span className="inline-flex items-center gap-[0.7rem]">
-                <img src="/brand/kryth-logo.png" alt="" className="h-[1.8rem] w-[1.8rem]" />
-                <span translate="no" className="text-[1.4rem] font-semibold tracking-tight">
-                  KRYTH
-                </span>
+            <div className="flex items-center gap-[0.65rem]">
+              <img src="/brand/kryth-logo.png" alt="" className="h-[1.55rem] w-[1.55rem]" />
+              <span translate="no" className="text-[1.2rem] font-semibold tracking-tight">
+                KRYTH
               </span>
-              <PanelLeftClose
-                style={{ color: theme.sidebarMuted }}
-                className="h-[1.4rem] w-[1.4rem] max-[560px]:hidden"
-                aria-hidden="true"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={resetWorkflow}
-              style={{
-                borderColor: theme.pillBorder,
-                backgroundColor: theme.floatingBarBg,
-                color: theme.floatingBarText,
-              }}
-              className="mt-[1rem] flex items-center justify-center gap-[0.55rem] border px-[0.9rem] py-[0.55rem] text-[1.12rem] font-medium transition-opacity hover:opacity-90"
-            >
-              <Plus className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
-              <span>New Task</span>
-            </button>
-
-            <div
-              style={{
-                borderColor: theme.pillBorder,
-                backgroundColor: theme.floatingBarBg,
-                color: theme.sidebarMuted,
-              }}
-              className="mt-[0.8rem] hidden items-center justify-between rounded-full border px-[1rem] py-[0.55rem] text-[1.08rem] min-[561px]:flex"
-            >
-              <span className="inline-flex items-center gap-[0.5rem]">
-                <Search className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
-                <span>Search…</span>
+              <span style={{ color: theme.textMuted }} className="hidden text-[1.02rem] sm:inline">
+                Windows Workspace
               </span>
-              <span className="font-mono text-[0.98rem] opacity-75">Ctrl+K</span>
             </div>
 
-            <div
-              style={{ color: theme.sidebarMuted }}
-              className="mt-[1.4rem] px-[0.6rem] text-[0.95rem] font-semibold tracking-[0.06em]"
-            >
-              WORKSPACE
-            </div>
-
-            <nav aria-label="Workspace panels" className="mt-[0.5rem] space-y-[0.25rem] text-[1.15rem]">
-              {(
-                [
-                  { label: 'Automations' as SidebarModule, Icon: Workflow },
-                  { label: 'WebView2' as SidebarModule, Icon: Globe },
-                  { label: 'Diff & Git' as SidebarModule, Icon: GitBranch },
-                  { label: 'ConPTY Shell' as SidebarModule, Icon: Terminal },
-                ] as const
-              ).map(({ label, Icon }) => {
-                const isActive = activeModule === label;
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    onClick={() => setActiveModule(label)}
-                    style={{
-                      backgroundColor: isActive ? theme.activeNavBg : 'transparent',
-                      color: isActive ? theme.activeNavText : theme.sidebarMuted,
-                    }}
-                    className="flex w-full items-center gap-[0.75rem] px-[0.8rem] py-[0.6rem] text-left font-medium transition-colors"
-                  >
-                    <Icon className="h-[1.3rem] w-[1.3rem] shrink-0" strokeWidth={1.75} aria-hidden="true" />
-                    <span className="truncate">{label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div
-              style={{
-                borderColor: theme.pillBorder,
-                backgroundColor: surface === 'light' ? '#F0FDF4' : 'rgba(22, 163, 74, 0.16)',
-                color: surface === 'light' ? '#15803D' : '#86EFAC',
-              }}
-              className="mt-auto flex items-center gap-[0.6rem] rounded-full border px-[0.9rem] py-[0.45rem] text-[1.05rem] font-medium"
-            >
-              <span className="h-[0.65rem] w-[0.65rem] rounded-full bg-[#16A34A]" aria-hidden="true" />
-              <span className="truncate">Connected · v0.1.0</span>
-            </div>
-          </aside>
-
-          {/* Main Interactive KRYTH Panel */}
-          <div className="flex min-w-0 flex-col">
-            {/* Top Bar with Breadcrumbs + Adaptive Surface Theme Switcher */}
-            <div
-              style={{
-                backgroundColor: theme.topbarBg,
-                borderColor: theme.sidebarBorder,
-                color: theme.topbarText,
-              }}
-              className="flex h-[4.9rem] shrink-0 items-center justify-between gap-[1rem] border-b px-[1.5rem] transition-colors duration-200 max-[560px]:px-[1rem]"
-            >
+            <div className="flex items-center gap-[1rem]">
               <div
-                style={{ color: theme.topbarMuted }}
-                className="flex min-w-0 items-center gap-[0.55rem] truncate text-[1.15rem]"
+                role="group"
+                aria-label="Preview panel color theme"
+                style={{
+                  borderColor: theme.cardBorder,
+                  backgroundColor: surface === 'light' ? '#F2F3F5' : 'rgba(255,255,255,0.08)',
+                }}
+                className="inline-flex items-center gap-[0.25rem] rounded-full border p-[0.2rem]"
               >
-                <span className="truncate font-mono text-[1.1rem]">{preset.breadcrumb}</span>
-                <span aria-hidden="true">/</span>
-                <strong style={{ color: theme.topbarText }} className="truncate font-semibold">
-                  {preset.title}
-                </strong>
+                {(['light', 'cobalt', 'obsidian'] as PanelSurface[]).map((mode) => {
+                  const isSelected = surface === mode;
+                  const cfg = SURFACE_THEMES[mode];
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSurface(mode)}
+                      style={{
+                        backgroundColor: isSelected
+                          ? surface === 'light'
+                            ? '#FFFFFF'
+                            : '#165DFF'
+                          : 'transparent',
+                        color: isSelected
+                          ? surface === 'light'
+                            ? '#111827'
+                            : '#FFFFFF'
+                          : theme.textMuted,
+                      }}
+                      className={`inline-flex items-center gap-[0.35rem] rounded-full px-[0.75rem] py-[0.18rem] text-[1rem] font-medium transition-colors ${
+                        isSelected && surface === 'light' ? 'border border-[#D0D4DC] shadow-2xs' : ''
+                      }`}
+                    >
+                      <span
+                        style={{
+                          backgroundColor: cfg.swatch,
+                          borderColor: mode === 'light' ? '#D0D4DC' : 'rgba(255,255,255,0.45)',
+                        }}
+                        className="h-[0.75rem] w-[0.75rem] rounded-full border"
+                        aria-hidden="true"
+                      />
+                      <span className="max-[560px]:hidden">{cfg.label}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Adaptive KRYTH Panel Palette Switcher */}
-              <div className="flex shrink-0 items-center gap-[0.8rem]">
-                <div
-                  role="group"
-                  aria-label="Switch KRYTH panel color theme"
-                  style={{
-                    borderColor: theme.pillBorder,
-                    backgroundColor: surface === 'light' ? '#F2F3F5' : 'rgba(255,255,255,0.08)',
-                  }}
-                  className="inline-flex items-center gap-[0.3rem] rounded-full border p-[0.25rem]"
-                >
-                  {(['light', 'cobalt', 'obsidian'] as PanelSurface[]).map((mode) => {
-                    const isSelected = surface === mode;
-                    const cfg = SURFACE_THEMES[mode];
+              <div
+                aria-hidden="true"
+                style={{ color: theme.textMuted }}
+                className="hidden items-center gap-[1rem] min-[640px]:flex"
+              >
+                <Minus className="h-[1.15rem] w-[1.15rem]" />
+                <Square className="h-[1rem] w-[1rem]" />
+                <X className="h-[1.15rem] w-[1.15rem]" />
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Pane Window Body */}
+          <div className="flex min-h-0 flex-1">
+            {/* Left Sidebar */}
+            <aside
+              style={{
+                backgroundColor: theme.sidebarBg,
+                borderColor: theme.sidebarBorder,
+              }}
+              className="flex w-[18.2rem] shrink-0 flex-col border-r p-[1rem] transition-colors duration-200 max-[560px]:w-[12.4rem] max-[560px]:p-[0.8rem]"
+            >
+              <div className="mb-[0.6rem] flex items-center justify-end">
+                <ChevronLeft style={{ color: theme.textMuted }} className="h-[1.3rem] w-[1.3rem]" aria-hidden="true" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCenterView('home');
+                  setActiveNav('Tasks');
+                }}
+                style={{
+                  borderColor: theme.composerBorder,
+                  backgroundColor: surface === 'light' ? '#FFFFFF' : theme.subtleBg,
+                  color: theme.textPrimary,
+                }}
+                className="flex w-full items-center gap-[0.6rem] rounded-[6px] border px-[0.9rem] py-[0.52rem] text-[1.15rem] font-medium transition-opacity hover:opacity-90"
+              >
+                <Plus className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" />
+                <span>New Task</span>
+              </button>
+
+              <div className="mt-[0.85rem] space-y-[0.18rem] text-[1.12rem]">
+                {[
+                  { id: 'Search' as const, Icon: Search, label: 'Search', onClick: () => setCenterView('home') },
+                  { id: 'Tasks' as const, Icon: Workflow, label: 'Saved Routines', onClick: () => setCenterView('execution') },
+                  { id: 'Addons' as const, Icon: Sparkles, label: 'Tools & Add-ons', onClick: () => setCenterView('home') },
+                  { id: 'Backups' as const, Icon: Database, label: 'Restore Points', onClick: () => { setCenterView('execution'); setRightOpen(true); setRightTab('diff'); } },
+                ].map(({ id, Icon, label, onClick }) => {
+                  const selected = activeNav === id && centerView !== 'settings';
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setActiveNav(id);
+                        onClick();
+                      }}
+                      style={{
+                        backgroundColor: selected ? theme.selectedBg : 'transparent',
+                        color: selected ? theme.selectedText : theme.textSecondary,
+                      }}
+                      className="flex w-full items-center gap-[0.7rem] rounded-[6px] px-[0.75rem] py-[0.45rem] text-left font-medium transition-colors"
+                    >
+                      <Icon className="h-[1.25rem] w-[1.25rem] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Folders List */}
+              <div className="mt-[1rem]">
+                <div style={{ color: theme.textMuted }} className="flex items-center justify-between px-[0.75rem] text-[0.98rem] font-medium">
+                  <span>Folders</span>
+                  <Plus className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
+                </div>
+                <div className="mt-[0.3rem] space-y-[0.18rem] text-[1.12rem]">
+                  {(['website-project', 'daily-notes'] as const).map((proj) => {
+                    const active = activeFolder === proj;
                     return (
                       <button
-                        key={mode}
+                        key={proj}
                         type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSurface(mode)}
-                        style={{
-                          backgroundColor: isSelected
-                            ? surface === 'light'
-                              ? '#FFFFFF'
-                              : '#165DFF'
-                            : 'transparent',
-                          color: isSelected
-                            ? surface === 'light'
-                              ? '#111827'
-                              : '#FFFFFF'
-                            : theme.topbarMuted,
+                        onClick={() => {
+                          setActiveFolder(proj);
+                          setCenterView('execution');
                         }}
-                        className={`inline-flex items-center gap-[0.45rem] rounded-full px-[0.9rem] py-[0.3rem] text-[1.05rem] font-medium transition-colors ${
-                          isSelected && surface === 'light'
-                            ? 'border border-[#D0D4DC] shadow-2xs'
-                            : ''
-                        }`}
+                        style={{
+                          backgroundColor: active ? theme.selectedBg : 'transparent',
+                          color: active ? theme.selectedText : theme.textSecondary,
+                        }}
+                        className="flex w-full items-center gap-[0.65rem] rounded-[6px] px-[0.75rem] py-[0.42rem] text-left font-medium"
                       >
+                        <FolderOpen className="h-[1.2rem] w-[1.2rem] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{proj}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Recent Chats */}
+              <div className="mt-[0.9rem] hidden min-h-0 flex-1 overflow-hidden min-[561px]:block">
+                <div style={{ color: theme.textMuted }} className="px-[0.75rem] text-[0.98rem] font-medium">
+                  Recent Chats
+                </div>
+                <div className="mt-[0.3rem] space-y-[0.15rem] text-[1.05rem]">
+                  <button
+                    type="button"
+                    onClick={() => setCenterView('execution')}
+                    style={{
+                      backgroundColor: theme.subtleBg,
+                      color: theme.textPrimary,
+                    }}
+                    className="block w-full truncate rounded-[6px] px-[0.75rem] py-[0.42rem] text-left font-medium"
+                  >
+                    Update website headline cleanly...
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCenterView('execution');
+                      setRightOpen(true);
+                      setRightTab('browser');
+                    }}
+                    style={{ color: theme.textMuted }}
+                    className="block w-full truncate rounded-[6px] px-[0.75rem] py-[0.4rem] text-left hover:opacity-90"
+                  >
+                    Browse pricing options side by side
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Settings + Status */}
+              <div style={{ borderColor: theme.sidebarBorder }} className="mt-auto border-t pt-[0.65rem]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveNav('Settings');
+                    setCenterView('settings');
+                  }}
+                  style={{
+                    backgroundColor: centerView === 'settings' ? theme.selectedBg : 'transparent',
+                    color: centerView === 'settings' ? theme.selectedText : theme.textSecondary,
+                  }}
+                  className="flex w-full items-center gap-[0.65rem] rounded-[6px] px-[0.75rem] py-[0.4rem] text-left text-[1.12rem] font-medium"
+                >
+                  <Settings className="h-[1.2rem] w-[1.2rem] shrink-0" aria-hidden="true" />
+                  <span>Settings</span>
+                </button>
+                <div className="mt-[0.25rem] flex items-center gap-[0.55rem] px-[0.75rem] text-[1rem] font-medium text-[#16A34A]">
+                  <span className="h-[0.6rem] w-[0.6rem] rounded-full bg-[#16A34A]" aria-hidden="true" />
+                  <span>Ready to work</span>
+                </div>
+              </div>
+            </aside>
+
+            {/* Center Pane */}
+            <div className="flex min-w-0 flex-1 flex-col">
+              {/* Top Header */}
+              <div
+                style={{ borderColor: theme.sidebarBorder }}
+                className="flex h-[4rem] shrink-0 items-center justify-between gap-[0.8rem] border-b px-[1.4rem]"
+              >
+                <div style={{ color: theme.textMuted }} className="flex min-w-0 items-center gap-[0.55rem] truncate text-[1.12rem]">
+                  <FolderOpen className="h-[1.25rem] w-[1.25rem] shrink-0" aria-hidden="true" />
+                  <span className="truncate font-medium">{activeFolder}</span>
+                  <ChevronRight className="h-[1.1rem] w-[1.1rem] shrink-0" aria-hidden="true" />
+                  <span style={{ color: theme.textPrimary }} className="truncate font-medium">
+                    {centerView === 'home'
+                      ? 'Start Something New'
+                      : centerView === 'settings'
+                        ? 'AI Models & Keys'
+                        : activePromptBubble}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-[0.6rem]">
+                  <button
+                    type="button"
+                    aria-pressed={showThinking}
+                    onClick={() => setShowThinking((r) => !r)}
+                    style={{
+                      borderColor: theme.cardBorder,
+                      backgroundColor: showThinking ? theme.selectedBg : theme.cardBg,
+                      color: showThinking ? theme.selectedText : theme.textSecondary,
+                    }}
+                    className="inline-flex items-center gap-[0.45rem] rounded-[6px] border px-[0.8rem] py-[0.32rem] text-[1.05rem] font-medium"
+                  >
+                    {showThinking ? <Eye className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" /> : <EyeOff className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />}
+                    <span className="max-[560px]:hidden">Show Plan</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={rightOpen ? 'Hide side viewer' : 'Show side viewer'}
+                    onClick={() => setRightOpen((o) => !o)}
+                    style={{
+                      borderColor: theme.cardBorder,
+                      color: theme.textSecondary,
+                    }}
+                    className="hidden h-[2.6rem] w-[2.6rem] items-center justify-center rounded-[6px] border hover:opacity-80 min-[901px]:inline-flex"
+                  >
+                    {rightOpen ? <PanelRightClose className="h-[1.25rem] w-[1.25rem]" /> : <PanelRightOpen className="h-[1.25rem] w-[1.25rem]" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Center Views */}
+              {centerView === 'home' && (
+                <div className="flex min-h-0 flex-1 flex-col items-center justify-center px-[2rem] py-[1.4rem]">
+                  <div className="flex items-center gap-[0.6rem] text-[1.15rem] font-medium" style={{ color: theme.textSecondary }}>
+                    <img src="/brand/kryth-logo.png" alt="" className="h-[1.8rem] w-[1.8rem]" />
+                    <span>KRYTH Workspace</span>
+                  </div>
+                  <h2 className="mt-[0.55rem] text-[2.2rem] font-semibold tracking-[-0.02em]">
+                    What would you like to do?
+                  </h2>
+                  <p style={{ color: theme.textMuted }} className="mt-[0.35rem] max-w-[38rem] text-center text-[1.1rem]">
+                    Pick any example below to see how KRYTH handles files, checks pages, and keeps backups.
+                  </p>
+                  <div className="mt-[1.4rem] grid w-full max-w-[48rem] grid-cols-2 gap-[0.8rem] max-[560px]:grid-cols-1">
+                    {HOME_STARTERS.map((item) => (
+                      <button
+                        key={item.title}
+                        type="button"
+                        onClick={() => triggerTaskRun(item.prompt, item.tab)}
+                        style={{
+                          borderColor: theme.cardBorder,
+                          backgroundColor: theme.cardBg,
+                        }}
+                        className="group rounded-[8px] border p-[1rem] text-left transition-colors hover:border-[#165DFF]"
+                      >
+                        <div className="flex items-center justify-between text-[1.15rem] font-medium">
+                          <span>{item.title}</span>
+                          <ArrowRight className="h-[1.15rem] w-[1.15rem] opacity-50 group-hover:text-[#165DFF] group-hover:opacity-100" aria-hidden="true" />
+                        </div>
+                        <p style={{ color: theme.textMuted }} className="mt-[0.25rem] line-clamp-2 text-[1.02rem]">
+                          {item.desc}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {centerView === 'settings' && (
+                <div className="flex min-h-0 flex-1 flex-col gap-[1rem] overflow-hidden p-[1.6rem]">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[1.45rem] font-semibold">AI Models &amp; Keys</div>
+                      <div style={{ color: theme.textMuted }} className="text-[1.08rem]">
+                        Keys stay safely locked on your Windows PC · Zero tracking
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-[0.45rem] rounded-full bg-[#F0FDF4] px-[0.9rem] py-[0.25rem] text-[1.05rem] font-medium text-[#15803D]">
+                      <span className="h-[0.55rem] w-[0.55rem] rounded-full bg-[#16A34A]" />
+                      Connected
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-[0.8rem] sm:grid-cols-2">
+                    {[
+                      { name: 'OpenAI (GPT)', status: 'Ready', detail: 'Use your own personal key', badgeColor: '#F0FDF4', textColor: '#15803D' },
+                      { name: 'Google Gemini', status: 'Ready', detail: 'Fast multimodal everyday tasks', badgeColor: '#F0FDF4', textColor: '#15803D' },
+                      { name: 'Anthropic Claude', status: 'Active', detail: 'Saved safely in Windows Vault', badgeColor: '#EEF4FF', textColor: '#165DFF' },
+                      { name: 'Local Offline AI', status: 'Private', detail: 'Works 100% offline with Ollama', badgeColor: '#F0FDF4', textColor: '#15803D' },
+                    ].map((prov) => (
+                      <div
+                        key={prov.name}
+                        style={{
+                          borderColor: theme.cardBorder,
+                          backgroundColor: theme.cardBg,
+                        }}
+                        className="rounded-[8px] border p-[1rem]"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[1.18rem] font-medium">{prov.name}</span>
+                          <span
+                            style={{ backgroundColor: prov.badgeColor, color: prov.textColor }}
+                            className="rounded-full px-[0.7rem] py-[0.15rem] text-[0.98rem] font-medium"
+                          >
+                            {prov.status}
+                          </span>
+                        </div>
+                        <div style={{ color: theme.textMuted }} className="mt-[0.35rem] truncate text-[1.02rem]">
+                          {prov.detail}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {centerView === 'execution' && (
+                <div className="flex min-h-0 flex-1 flex-col justify-between p-[1.4rem] max-[560px]:p-[1rem]">
+                  <div className="space-y-[0.85rem] overflow-hidden">
+                    <div className="flex justify-end">
+                      <div
+                        style={{
+                          backgroundColor: theme.subtleBg,
+                          color: theme.textPrimary,
+                        }}
+                        className="max-w-[82%] rounded-[8px] px-[1.2rem] py-[0.7rem] text-[1.15rem] leading-[1.4]"
+                      >
+                        {activePromptBubble}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowThinking((r) => !r)}
+                      style={{
+                        borderColor: theme.cardBorder,
+                        color: theme.textMuted,
+                      }}
+                      className="flex w-full items-center justify-between rounded-[6px] border px-[1rem] py-[0.45rem] text-left text-[1.08rem]"
+                    >
+                      <span className="inline-flex items-center gap-[0.5rem]">
+                        <ChevronRight className={`h-[1.1rem] w-[1.1rem] transition-transform ${showThinking ? 'rotate-90' : ''}`} />
+                        <span>Planned 3 clear steps</span>
+                      </span>
+                      <span className="text-[0.98rem]">Verified locally</span>
+                    </button>
+
+                    {showThinking && (
+                      <div
+                        style={{
+                          borderColor: theme.cardBorder,
+                          backgroundColor: theme.subtleBg,
+                          color: theme.textSecondary,
+                        }}
+                        className="rounded-[6px] border px-[1rem] py-[0.6rem] text-[1.02rem] leading-[1.45]"
+                      >
+                        1. Save a backup point · 2. Update the chosen files · 3. Check the result in side browser
+                      </div>
+                    )}
+
+                    {/* Clean Action Rows */}
+                    <div className="space-y-[0.3rem]">
+                      {steps.map((step) => {
+                        const Icon =
+                          step.targetTab === 'browser'
+                            ? Globe
+                            : step.targetTab === 'conpty'
+                              ? Terminal
+                              : step.label === 'Read folder'
+                                ? FileText
+                                : FileCode2;
+                        const activeTarget = rightOpen && rightTab === step.targetTab;
+                        return (
+                          <button
+                            key={step.id}
+                            type="button"
+                            onClick={() => {
+                              setRightOpen(true);
+                              setRightTab(step.targetTab);
+                            }}
+                            style={{
+                              backgroundColor: activeTarget ? theme.selectedBg : 'transparent',
+                            }}
+                            className="flex w-full items-center justify-between gap-[0.8rem] rounded-[6px] px-[0.7rem] py-[0.42rem] text-left text-[1.1rem] transition-colors hover:opacity-90"
+                          >
+                            <span className="flex min-w-0 items-center gap-[0.55rem]">
+                              <Icon style={{ color: activeTarget ? '#165DFF' : theme.textMuted }} className="h-[1.2rem] w-[1.2rem] shrink-0" />
+                              <span className="shrink-0 whitespace-nowrap font-medium">{step.label}</span>
+                              <span style={{ color: theme.textMuted }} className="truncate text-[1.04rem]">
+                                {step.detail}
+                              </span>
+                            </span>
+                            <span className="flex shrink-0 items-center gap-[0.5rem] text-[1rem]">
+                              <span style={{ color: theme.textMuted }}>{step.duration}</span>
+                              <Check className="h-[1.1rem] w-[1.1rem] text-[#16A34A]" />
+                              <span className="hidden font-medium text-[#165DFF] sm:inline">
+                                {step.tag}
+                              </span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div
+                      style={{
+                        backgroundColor:
+                          runState === 'running'
+                            ? theme.selectedBg
+                            : surface === 'light'
+                              ? '#F0FDF4'
+                              : 'rgba(22, 163, 74, 0.16)',
+                        color:
+                          runState === 'running'
+                            ? theme.selectedText
+                            : surface === 'light'
+                              ? '#15803D'
+                              : '#86EFAC',
+                      }}
+                      className="inline-flex w-full items-center gap-[0.55rem] rounded-[6px] px-[1rem] py-[0.48rem] text-[1.08rem] font-medium"
+                    >
+                      {runState === 'running' ? (
+                        <>
+                          <span className="h-[0.65rem] w-[0.65rem] rounded-full bg-[#165DFF]" />
+                          <span>Working on your request…</span>
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-[1.15rem] w-[1.15rem]" />
+                          <span>Finished cleanly · Restore point saved</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Interactive User Composer */}
+                  <form
+                    onSubmit={handleComposerSubmit}
+                    style={{
+                      backgroundColor: theme.composerBg,
+                      borderColor: theme.composerBorder,
+                      boxShadow: '0 2px 10px rgba(17, 24, 39, 0.05)',
+                    }}
+                    className="mt-[0.9rem] rounded-[12px] border p-[0.85rem]"
+                  >
+                    <input
+                      type="text"
+                      value={promptText}
+                      onChange={(e) => setPromptText(e.target.value)}
+                      placeholder="Ask KRYTH to edit files, check pages, or explain your folder..."
+                      aria-label="Ask KRYTH"
+                      style={{ color: theme.textPrimary }}
+                      className="w-full bg-transparent text-[1.12rem] placeholder:text-[#6B7280] focus:outline-none"
+                    />
+                    <div className="mt-[0.65rem] flex items-center justify-between gap-[0.6rem]">
+                      <div style={{ color: theme.textMuted }} className="flex items-center gap-[0.7rem] text-[1rem]">
+                        <Paperclip className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+                        <AtSign className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
                         <span
-                          style={{
-                            backgroundColor: cfg.swatch,
-                            borderColor: mode === 'light' ? '#D0D4DC' : 'rgba(255,255,255,0.45)',
-                          }}
-                          className="h-[0.85rem] w-[0.85rem] rounded-full border"
-                          aria-hidden="true"
-                        />
-                        <span className="max-[560px]:hidden">{cfg.label}</span>
+                          style={{ backgroundColor: theme.subtleBg, color: theme.textSecondary }}
+                          className="rounded-[5px] px-[0.55rem] py-[0.15rem] text-[0.98rem]"
+                        >
+                          {activeFolder}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setControlMode((m) =>
+                              m === 'Edit with Backups'
+                                ? 'Browser Mode'
+                                : m === 'Browser Mode'
+                                  ? 'Ask Before Edits'
+                                  : m === 'Ask Before Edits'
+                                    ? 'Auto Mode'
+                                    : 'Edit with Backups'
+                            )
+                          }
+                          style={{ borderColor: theme.cardBorder, color: theme.textSecondary }}
+                          className="hidden items-center gap-[0.35rem] rounded-full border px-[0.65rem] py-[0.15rem] text-[0.98rem] font-medium sm:inline-flex"
+                        >
+                          <span>{controlMode}</span>
+                          <ChevronDown className="h-[0.95rem] w-[0.95rem]" />
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-[0.6rem]">
+                        <span
+                          style={{ backgroundColor: theme.subtleBg, color: theme.textSecondary }}
+                          className="hidden rounded-full px-[0.7rem] py-[0.2rem] text-[0.95rem] lg:inline"
+                        >
+                          Your AI Model
+                        </span>
+                        <button
+                          type="submit"
+                          aria-label="Send message to KRYTH"
+                          className="flex h-[2.4rem] w-[2.4rem] items-center justify-center rounded-full bg-[#165DFF] text-white transition-colors hover:bg-[#0E4FD8]"
+                        >
+                          <ArrowUp className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+              )}
+            </div>
+
+            {/* Right Side Viewer */}
+            {rightOpen && (
+              <aside
+                style={{
+                  backgroundColor: theme.shellBg,
+                  borderColor: theme.sidebarBorder,
+                }}
+                className="hidden w-[30rem] shrink-0 flex-col border-l min-[901px]:flex"
+              >
+                <div
+                  style={{ borderColor: theme.sidebarBorder }}
+                  className="flex h-[4rem] shrink-0 items-center gap-[0.35rem] border-b px-[0.8rem] text-[1.08rem]"
+                >
+                  {(
+                    [
+                      { id: 'browser' as RightTab, label: 'Browser', Icon: Globe },
+                      { id: 'diff' as RightTab, label: 'Changes', Icon: FileCode2 },
+                      { id: 'conpty' as RightTab, label: 'Activity', Icon: Terminal },
+                    ] as const
+                  ).map(({ id, label, Icon }) => {
+                    const selected = rightTab === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setRightTab(id)}
+                        style={{
+                          backgroundColor: selected ? theme.subtleBg : 'transparent',
+                          color: selected ? theme.textPrimary : theme.textMuted,
+                        }}
+                        className="inline-flex items-center gap-[0.4rem] rounded-[6px] px-[0.75rem] py-[0.38rem] font-medium transition-colors"
+                      >
+                        <Icon className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+                        <span className="truncate">{label}</span>
                       </button>
                     );
                   })}
                 </div>
 
-                <span
-                  style={{
-                    backgroundColor: surface === 'light' ? '#EEF4FF' : 'rgba(22, 93, 255, 0.25)',
-                    color: surface === 'light' ? '#165DFF' : '#93C5FD',
-                    borderColor: surface === 'light' ? '#D6E4FF' : 'rgba(96, 165, 250, 0.35)',
-                  }}
-                  className="hidden h-[2.7rem] items-center gap-[0.45rem] rounded-full border px-[1rem] text-[1.08rem] font-medium min-[700px]:inline-flex"
-                >
-                  <ShieldCheck className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
-                  <span>Reasoning</span>
-                </span>
-              </div>
-            </div>
-
-            {/* Adaptive Dot-Grid Workflow & Inspector Area */}
-            <div ref={canvasAreaRef} className={`${theme.dotGridClass} relative min-h-0 flex-1 overflow-hidden`}>
-              {/* Floating Action Strip */}
-              <div
-                style={{
-                  backgroundColor: theme.floatingBarBg,
-                  borderColor: theme.cardBorder,
-                  color: theme.floatingBarText,
-                }}
-                className="relative z-20 mx-[1.4rem] mt-[1.1rem] flex items-center justify-between gap-[0.8rem] border px-[1.3rem] py-[0.75rem] shadow-[0_2px_10px_rgba(0,0,0,0.06)] max-[560px]:mx-[0.9rem] max-[560px]:px-[0.9rem]"
-              >
-                <div className="flex min-w-0 items-center gap-[0.8rem]">
-                  <button
-                    type="button"
-                    onClick={resetWorkflow}
-                    aria-label="Reset KRYTH workflow layout"
-                    className="inline-flex min-w-0 items-center gap-[0.55rem] text-[1.2rem] font-medium"
-                  >
-                    <ArrowLeft className="h-[1.3rem] w-[1.3rem] shrink-0 opacity-65" aria-hidden="true" />
-                    <span className="truncate">{preset.title}</span>
-                  </button>
-                  <span
-                    style={{
-                      backgroundColor: published ? '#16A34A' : surface === 'light' ? '#EEF4FF' : 'rgba(22,93,255,0.28)',
-                      color: published ? '#FFFFFF' : surface === 'light' ? '#165DFF' : '#93C5FD',
-                    }}
-                    className="shrink-0 rounded-full px-[0.8rem] py-[0.18rem] font-mono text-[0.92rem] font-semibold tracking-[0.04em]"
-                  >
-                    {published ? 'ACTIVE' : 'READY'}
-                  </span>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-[0.8rem]">
-                  <span className="hidden items-center gap-[0.4rem] text-[1.08rem] text-[#16A34A] sm:inline-flex">
-                    <RefreshCw className={`h-[1.1rem] w-[1.1rem] ${saveStatus === 'saving' ? 'animate-spin' : ''}`} aria-hidden="true" />
-                    <span>{saveStatus === 'saving' ? 'Syncing…' : 'Shadow-Git synced'}</span>
-                  </span>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSaveStatus('saving');
-                      window.setTimeout(() => setSaveStatus('saved'), 450);
-                    }}
-                    style={{
-                      borderColor: theme.pillBorder,
-                      color: theme.floatingBarText,
-                    }}
-                    className="hidden rounded-full border px-[1.1rem] py-[0.4rem] text-[1.08rem] font-medium hover:opacity-80 sm:inline-flex"
-                  >
-                    Snapshot
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setPublished((p) => !p)}
-                    className={`inline-flex items-center gap-[0.4rem] rounded-full px-[1.3rem] py-[0.4rem] text-[1.08rem] font-medium text-white transition-colors ${
-                      published ? 'bg-[#16A34A]' : 'bg-[#165DFF] hover:bg-[#0E4FD8]'
-                    }`}
-                  >
-                    {published ? (
-                      <>
-                        <span>Applied</span>
-                        <Check className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
-                      </>
-                    ) : (
-                      <span>Run Guard</span>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Right-hand KRYTH Inspector Panel (hidden <=900px) */}
-              {rightOpen && (
-                <div
-                  style={{
-                    backgroundColor: theme.inspectorBg,
-                    borderColor: theme.cardBorder,
-                    color: theme.cardText,
-                  }}
-                  className="absolute top-[5.8rem] right-[1.4rem] z-20 w-[19.2rem] border p-[1.15rem] shadow-[0_6px_20px_rgba(0,0,0,0.08)] transition-colors duration-200 max-[900px]:hidden"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-[0.65rem]">
-                      <span className="flex h-[2.2rem] w-[2.2rem] items-center justify-center rounded-full bg-[#165DFF] text-white">
-                        <FileCode2 className="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
-                      </span>
-                      <span className="text-[1.22rem] font-medium">{preset.inspectorTitle}</span>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Close inspector panel"
-                      onClick={() => setRightOpen(false)}
-                      className="opacity-60 hover:opacity-100"
-                    >
-                      <X className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" />
-                    </button>
-                  </div>
-
-                  <div className="mt-[1rem] space-y-[0.85rem]">
-                    <div
-                      style={{
-                        backgroundColor: theme.inspectorFieldBg,
-                        borderColor: theme.pillBorder,
-                      }}
-                      className="flex items-center justify-between border px-[0.85rem] py-[0.65rem] font-mono text-[1rem]"
-                    >
-                      <span className="truncate">{preset.inspectorField}</span>
-                      <Pencil className="h-[1.05rem] w-[1.05rem] shrink-0 opacity-65" aria-hidden="true" />
-                    </div>
-                    <div>
-                      <div className="mb-[0.35rem] text-[1rem] opacity-65">Next Verified Step</div>
+                <div className="min-h-0 flex-1 p-[0.9rem]">
+                  {rightTab === 'browser' && (
+                    <div className="flex h-full flex-col gap-[0.7rem]">
                       <div
                         style={{
-                          backgroundColor: theme.inspectorFieldBg,
-                          borderColor: theme.pillBorder,
+                          borderColor: theme.cardBorder,
+                          backgroundColor: theme.subtleBg,
                         }}
-                        className="flex items-center justify-between border px-[0.85rem] py-[0.65rem] text-[1.05rem]"
+                        className="flex items-center gap-[0.55rem] rounded-[6px] border px-[0.75rem] py-[0.38rem] text-[1.02rem]"
                       >
-                        <span className="truncate">{preset.nextStep}</span>
-                        <ChevronDown className="h-[1.15rem] w-[1.15rem] shrink-0 opacity-65" aria-hidden="true" />
+                        <RotateCcw style={{ color: theme.textMuted }} className="h-[1.1rem] w-[1.1rem] shrink-0" />
+                        <span className="shrink-0 font-medium text-[#165DFF]">Ask KRYTH</span>
+                        <span style={{ color: theme.textSecondary }} className="truncate">
+                          my-website-preview.local
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          backgroundColor: surface === 'light' ? '#F8FAFF' : theme.cardBg,
+                          boxShadow: 'inset 0 0 0 2px rgba(22, 93, 255, 0.55)',
+                        }}
+                        className="relative flex flex-1 flex-col justify-between rounded-[6px] p-[1.1rem]"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center gap-[0.45rem] rounded-full bg-[#165DFF] px-[0.8rem] py-[0.2rem] text-[0.95rem] font-medium text-white">
+                            <span className="h-[0.5rem] w-[0.5rem] rounded-full bg-[#4ADE80]" />
+                            <span>Assistant controlling page</span>
+                          </span>
+                          <span style={{ color: theme.textMuted }} className="text-[0.95rem]">
+                            Side Tab
+                          </span>
+                        </div>
+
+                        <div
+                          style={{
+                            borderColor: theme.cardBorder,
+                            backgroundColor: theme.shellBg,
+                          }}
+                          className="space-y-[0.5rem] rounded-[6px] border p-[0.9rem]"
+                        >
+                          <div className="flex items-center justify-between text-[1.05rem] font-medium">
+                            <span className="text-[#165DFF]">Preview Check Complete</span>
+                            <span className="text-[#16A34A]">Ready</span>
+                          </div>
+                          <div style={{ color: theme.textSecondary }} className="text-[1.02rem] leading-[1.35]">
+                            Built-in browser stays separate from your personal browser and never interrupts your mouse.
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
+
+                  {rightTab === 'diff' && (
+                    <div
+                      style={{
+                        borderColor: theme.cardBorder,
+                        backgroundColor: theme.cardBg,
+                      }}
+                      className="flex h-full flex-col overflow-hidden rounded-[6px] border text-[1.05rem]"
+                    >
+                      <div
+                        style={{ borderColor: theme.cardBorder, color: theme.textMuted }}
+                        className="flex items-center justify-between border-b px-[0.9rem] py-[0.45rem]"
+                      >
+                        <span className="font-medium">Before &amp; After</span>
+                        <span className="text-[#165DFF]">Saved Backup</span>
+                      </div>
+                      <div className="space-y-[0.35rem] p-[0.75rem] leading-[1.5]">
+                        <div className="rounded-[4px] bg-[#FDECEA] px-[0.6rem] py-[0.25rem] text-[#B3261E]">
+                          − Old title: Team Automation Tool
+                        </div>
+                        <div className="rounded-[4px] bg-[#E8F3FF] px-[0.6rem] py-[0.25rem] text-[#0B6B2C]">
+                          + New title: Smart Windows Assistant
+                        </div>
+                      </div>
+                      <div className="mt-auto border-t border-[#E5E6EB]/40 px-[0.9rem] py-[0.55rem] text-[#16A34A]">
+                        ✓ Automatic restore point saved (1-click Undo)
+                      </div>
+                    </div>
+                  )}
+
+                  {rightTab === 'conpty' && (
+                    <div className="flex h-full flex-col rounded-[6px] bg-[#0B1222] p-[1.1rem] text-[1.05rem] leading-[1.6] text-[#CBD5E1]">
+                      <div className="font-medium text-[#60A5FA]">Recent Completed Checks</div>
+                      <div className="mt-[0.4rem] text-[#4ADE80]">✓ Scanned folder safely (stayed inside folder)</div>
+                      <div className="text-[#4ADE80]">✓ Saved restore backup before editing</div>
+                      <div className="text-[#4ADE80]">✓ Verified preview page links</div>
+                      <div className="mt-auto inline-flex items-center gap-[0.4rem] text-[#94A3B8]">
+                        <ShieldCheck className="h-[1.15rem] w-[1.15rem] text-[#4ADE80]" />
+                        <span>Everything finished on your PC</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-
-              {/* Drag hint + Undo/Zoom controls */}
-              {!hasDraggedOnce && (
-                <div
-                  style={{
-                    backgroundColor: surface === 'light' ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.78)',
-                    borderColor: theme.pillBorder,
-                    color: theme.floatingBarText,
-                  }}
-                  className="pointer-events-none absolute top-[5.15rem] left-[1.6rem] z-10 inline-flex items-center gap-[0.45rem] border px-[0.75rem] py-[0.25rem] text-[1.02rem]"
-                >
-                  <Move className="h-[1.05rem] w-[1.05rem]" aria-hidden="true" />
-                  <span>Drag the steps</span>
-                </div>
-              )}
-
-              <div
-                style={{
-                  backgroundColor: theme.floatingBarBg,
-                  borderColor: theme.cardBorder,
-                  color: theme.floatingBarText,
-                }}
-                className="absolute bottom-[5.8rem] left-[1.6rem] z-20 flex items-center gap-[0.4rem] rounded-full border px-[0.8rem] py-[0.4rem] shadow-xs"
-              >
-                <button
-                  type="button"
-                  onClick={resetWorkflow}
-                  aria-label="Reset workflow layout"
-                  className="p-[0.25rem] opacity-75 hover:opacity-100"
-                >
-                  <RotateCcw className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
-                </button>
-                <span style={{ backgroundColor: theme.pillBorder }} className="h-[1.1rem] w-px" />
-                <button
-                  type="button"
-                  onClick={resetWorkflow}
-                  aria-label="Re-center workflow zoom"
-                  className="p-[0.25rem] opacity-55 hover:opacity-100"
-                >
-                  <RotateCw className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: theme.floatingBarBg,
-                  borderColor: theme.cardBorder,
-                  color: theme.floatingBarText,
-                }}
-                className="absolute bottom-[5.8rem] left-[45%] z-20 flex items-center gap-[0.8rem] rounded-full border px-[1rem] py-[0.4rem] text-[1.12rem] font-medium shadow-xs max-[560px]:hidden"
-              >
-                <button
-                  type="button"
-                  aria-label="Zoom out workflow"
-                  onClick={() => setZoomPct((z) => Math.max(60, z - 10))}
-                  className="px-[0.25rem] opacity-75 hover:opacity-100"
-                >
-                  −
-                </button>
-                <span className="w-[3.4rem] text-center font-mono tabular-nums">{zoomPct}%</span>
-                <button
-                  type="button"
-                  aria-label="Zoom in workflow"
-                  onClick={() => setZoomPct((z) => Math.min(110, z + 10))}
-                  className="px-[0.25rem] opacity-75 hover:opacity-100"
-                >
-                  +
-                </button>
-              </div>
-
-              {/* Scaled Draggable KRYTH Nodes + Marching Connectors */}
-              <div
-                style={{
-                  transform: `scale(${canvasScale})`,
-                  transformOrigin: 'top left',
-                }}
-                className="relative h-full w-full"
-              >
-                <svg
-                  className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-                  aria-hidden="true"
-                >
-                  <path
-                    d={buildCurve(planOutX, planOutY, gateInX, gateInY)}
-                    fill="none"
-                    stroke={theme.connectorStroke}
-                    strokeWidth="2"
-                    strokeDasharray="6 4"
-                    className="fm-march"
-                  />
-                  <path
-                    d={buildCurve(planOutX, planOutY, verifyInX, verifyInY)}
-                    fill="none"
-                    stroke={theme.connectorStroke}
-                    strokeWidth="2"
-                    strokeDasharray="6 4"
-                    className="fm-march"
-                  />
-                </svg>
-
-                {/* Step 1: Plan & Read Card (KRYTH Blue tint header, zero purple!) */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Plan and Read step — drag to reposition"
-                  onPointerDown={(e) => handleStepPointerDown(e, 'plan')}
-                  onPointerMove={handleStepPointerMove}
-                  onPointerUp={handleStepPointerUp}
-                  style={{
-                    left: `${nodes.plan.x}px`,
-                    top: `${nodes.plan.y}px`,
-                    backgroundColor: theme.cardBg,
-                    color: theme.cardText,
-                    borderColor: draggingId === 'plan' ? '#165DFF' : theme.cardBorder,
-                  }}
-                  className={`absolute w-[178px] cursor-grab border transition-colors active:cursor-grabbing ${
-                    draggingId === 'plan'
-                      ? 'ring-2 ring-[#165DFF]/45 shadow-[0_14px_32px_rgba(0,0,0,0.22)]'
-                      : 'shadow-[0_4px_14px_rgba(0,0,0,0.08)]'
-                  }`}
-                >
-                  <div
-                    style={{
-                      backgroundColor: surface === 'light' ? '#EEF4FF' : 'rgba(22, 93, 255, 0.28)',
-                      color: surface === 'light' ? '#165DFF' : '#93C5FD',
-                    }}
-                    className="flex items-center justify-between px-2.5 py-1 text-[10px] font-semibold"
-                  >
-                    <span>Plan &amp; Read</span>
-                    <MoreVertical className="h-3 w-3" aria-hidden="true" />
-                  </div>
-                  <div className="px-2.5 py-2 text-[11px] font-medium">
-                    {preset.planLabel}
-                  </div>
-                </div>
-
-                {/* Step 2: Semantic Approval Gate Pill */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Approval gate step — drag to reposition"
-                  onPointerDown={(e) => handleStepPointerDown(e, 'gate')}
-                  onPointerMove={handleStepPointerMove}
-                  onPointerUp={handleStepPointerUp}
-                  style={{
-                    left: `${nodes.gate.x}px`,
-                    top: `${nodes.gate.y}px`,
-                    backgroundColor: theme.cardBg,
-                    color: theme.cardText,
-                    borderColor: draggingId === 'gate' ? '#165DFF' : theme.cardBorder,
-                  }}
-                  className={`absolute inline-flex cursor-grab items-center gap-2 rounded-full border px-3 py-2 text-[11px] font-medium transition-colors active:cursor-grabbing ${
-                    draggingId === 'gate'
-                      ? 'ring-2 ring-[#165DFF]/45 shadow-[0_14px_32px_rgba(0,0,0,0.22)]'
-                      : 'shadow-[0_4px_14px_rgba(0,0,0,0.08)]'
-                  }`}
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#DC2626] text-white">
-                    <OctagonX className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                  <span>{preset.gateLabel}</span>
-                </div>
-
-                {/* Step 3: Verify Diff Card (Emerald verified strip) */}
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Verify Diff step — drag to reposition"
-                  onPointerDown={(e) => handleStepPointerDown(e, 'verify')}
-                  onPointerMove={handleStepPointerMove}
-                  onPointerUp={handleStepPointerUp}
-                  style={{
-                    left: `${nodes.verify.x}px`,
-                    top: `${nodes.verify.y}px`,
-                    backgroundColor: theme.cardBg,
-                    color: theme.cardText,
-                    borderColor: draggingId === 'verify' ? '#165DFF' : theme.cardBorder,
-                  }}
-                  className={`absolute w-[184px] cursor-grab border transition-colors active:cursor-grabbing ${
-                    draggingId === 'verify'
-                      ? 'ring-2 ring-[#165DFF]/45 shadow-[0_14px_32px_rgba(0,0,0,0.22)]'
-                      : 'shadow-[0_4px_14px_rgba(0,0,0,0.08)]'
-                  }`}
-                >
-                  <div
-                    style={{
-                      backgroundColor: surface === 'light' ? '#F0FDF4' : 'rgba(22, 163, 74, 0.25)',
-                      color: surface === 'light' ? '#15803D' : '#86EFAC',
-                    }}
-                    className="flex items-center justify-between px-2.5 py-1 text-[10px] font-semibold"
-                  >
-                    <span>Verify Check</span>
-                    <MoreVertical className="h-3 w-3" aria-hidden="true" />
-                  </div>
-                  <div className="px-2.5 py-2 text-[11px] font-medium">
-                    {preset.verifyLabel}
-                  </div>
-                </div>
-              </div>
-            </div>
+              </aside>
+            )}
           </div>
         </div>
       </div>
@@ -1027,7 +1202,7 @@ export function HeroSection() {
       {/* Cursor-Driven WebGL Grass Hills Layer */}
       <GrassHillsCanvas cursorNormX={cursorNorm.x} cursorNormY={cursorNorm.y} />
 
-      {/* KRYTH Runtime Capabilities Marquee over the grass */}
+      {/* User-Friendly Capabilities Marquee over the grass */}
       <div
         style={{
           maskImage: 'linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%)',
@@ -1037,7 +1212,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-x-0 bottom-[4.4rem] z-30 overflow-hidden"
       >
         <div className="fm-marquee-track items-center gap-[7.6rem] pr-[7.6rem]">
-          {[...KRYTH_CAPABILITIES, ...KRYTH_CAPABILITIES, ...KRYTH_CAPABILITIES].map((cap, idx) => (
+          {[...USER_BENEFITS_MARQUEE, ...USER_BENEFITS_MARQUEE, ...USER_BENEFITS_MARQUEE].map((cap, idx) => (
             <div key={`${cap.name}-${idx}`} className="inline-flex shrink-0 items-center gap-[1rem] text-white/95">
               <svg viewBox="0 0 20 20" fill="currentColor" className="h-[2.2rem] w-[2.2rem]" aria-hidden="true">
                 <path d={cap.glyph} />
