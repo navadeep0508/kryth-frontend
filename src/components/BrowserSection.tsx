@@ -20,13 +20,14 @@ import {
 } from '../data/browserAgentData';
 import { SectionHeading } from './SectionHeading';
 import { SpatialCard3D } from './SpatialCard3D';
+import { KrythDesktopAppUi } from './KrythDesktopAppUi';
 
-type BrowserPanelMode = 'real' | 'simulator';
+type BrowserPanelMode = 'simulator' | 'real';
 type BrowserViewStage = 'home' | 'results' | 'detail';
 
 export function BrowserSection() {
   const prefersReduced = useReducedMotion();
-  const [panelMode, setPanelMode] = useState<BrowserPanelMode>('real');
+  const [panelMode, setPanelMode] = useState<BrowserPanelMode>('simulator');
   const [scenarioId, setScenarioId] = useState<BrowserScenarioId>('web-research');
   const scenario: BrowserScenario =
     BROWSER_SCENARIOS.find((s) => s.id === scenarioId) ?? BROWSER_SCENARIOS[0];
@@ -170,349 +171,335 @@ export function BrowserSection() {
   return (
     <section
       id="browser"
-      className="border-b border-[rgba(15,19,26,0.08)] bg-[#F5F6FA] px-6 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-36"
+      className="border-b border-[rgba(13,17,24,0.08)] bg-[#F4F6FA] px-6 py-28 sm:px-8 sm:py-36 lg:px-12 lg:py-40"
     >
-      <div className="mx-auto max-w-7xl">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
-          {/* Left Narrative + Mode Switch */}
-          <div className="space-y-8 lg:col-span-5">
-            <SectionHeading
-              label="Built-in Edge WebView2"
-              title="A browser beside chat that respects your cursor"
-              description="KRYTH opens child WebView2 tabs directly in the right panel whenever a task needs a web page. It reads DOM structure, acts through an isolated virtual pointer, and keeps your mouse free."
-            />
-
-            <ul className="space-y-4 border-t border-[rgba(15,19,26,0.08)] pt-7 text-sm leading-relaxed text-[#475061]">
-              <li className="flex items-start gap-3">
-                <Crosshair className="mt-0.5 h-4 w-4 shrink-0 text-[#124ED8]" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  <strong className="font-medium text-[#0F131A]">Ask KRYTH element picker:</strong> click any element on a live page to attach its selector and bounds to your prompt.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  <strong className="font-medium text-[#0F131A]">Authentic rendering:</strong> KRYTH never injects custom theme CSS into third-party websites.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.75} aria-hidden="true" />
-                <span>
-                  <strong className="font-medium text-[#0F131A]">Dynamic visibility:</strong> opens only when needed and parks cleanly when dismissed.
-                </span>
-              </li>
-            </ul>
-
+      <div className="mx-auto max-w-6xl space-y-14">
+        {/* Centered Panoramic Narrative */}
+        <SectionHeading
+          align="center"
+          label="Built-in Edge WebView2"
+          title="A browser beside chat that respects your cursor"
+          description="Whenever a prompt needs a live page, KRYTH opens child WebView2 tabs directly inside the workspace, inspects DOM accessibility roles, and acts via an isolated virtual pointer."
+          aside={
             <div
               role="tablist"
               aria-label="Browser preview mode"
-              className="inline-flex items-center gap-1 rounded-xl border border-[rgba(15,19,26,0.1)] bg-white p-1 shadow-[0_1px_2px_rgba(15,19,26,0.04)]"
+              className="inline-flex items-center gap-1 rounded-full border border-[rgba(13,17,24,0.1)] bg-white p-1"
             >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={panelMode === 'real'}
-                onClick={() => setPanelMode('real')}
-                className={`min-h-9 rounded-lg px-4 text-xs font-medium transition-colors duration-150 ${
-                  panelMode === 'real'
-                    ? 'bg-[#EEF3FF] text-[#124ED8]'
-                    : 'text-[#475061] hover:text-[#0F131A]'
-                }`}
-              >
-                Real WebView2 capture
-              </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={panelMode === 'simulator'}
                 onClick={() => setPanelMode('simulator')}
-                className={`min-h-9 rounded-lg px-4 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-9 rounded-full px-5 text-xs font-medium transition-colors duration-150 ${
                   panelMode === 'simulator'
-                    ? 'bg-[#EEF3FF] text-[#124ED8]'
-                    : 'text-[#475061] hover:text-[#0F131A]'
+                    ? 'bg-[#0D1118] text-white'
+                    : 'text-[#464F60] hover:text-[#0D1118]'
                 }`}
               >
-                Try virtual pointer
+                Virtual pointer sandbox
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={panelMode === 'real'}
+                onClick={() => setPanelMode('real')}
+                className={`min-h-9 rounded-full px-5 text-xs font-medium transition-colors duration-150 ${
+                  panelMode === 'real'
+                    ? 'bg-[#0D1118] text-white'
+                    : 'text-[#464F60] hover:text-[#0D1118]'
+                }`}
+              >
+                Split WebView2 UI
               </button>
             </div>
-          </div>
+          }
+        />
 
-          {/* Right Stage: 3D Tactile Real Capture OR Virtual Pointer Simulator */}
-          <div className="lg:col-span-7">
-            <SpatialCard3D maxTiltDeg={3} className="studio-window overflow-hidden rounded-2xl">
-              {panelMode === 'real' ? (
-                <div>
-                  <img
-                    src="/screenshots/browser-panel.png"
-                    alt="KRYTH desktop workspace showing the embedded WebView2 browser open next to the conversation"
-                    width={1920}
-                    height={1200}
-                    loading="eager"
-                    decoding="async"
-                    className="block w-full object-contain"
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(15,19,26,0.08)] bg-[#FAFBFD] px-5 py-3.5 text-xs text-[#5C6678]">
-                    <span>Embedded Microsoft Edge WebView2 with Ask KRYTH toolbar</span>
-                    <button
-                      type="button"
-                      onClick={() => setPanelMode('simulator')}
-                      className="font-medium text-[#124ED8] hover:underline"
-                    >
-                      Run interactive pointer simulator
-                    </button>
-                  </div>
+        {/* Panoramic 3D Tilt Browser Stage (Full 1152px width, spacious internal framing) */}
+        <SpatialCard3D maxTiltDeg={2.2} className="studio-window overflow-hidden rounded-2xl">
+          {panelMode === 'real' ? (
+            <div className="h-[520px] sm:h-[560px]">
+              <KrythDesktopAppUi screen="browser" interactive />
+            </div>
+          ) : (
+            <div className="bg-white">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(13,17,24,0.08)] bg-[#FAFBFE] px-5 py-3">
+                <div role="tablist" aria-label="Browser simulator scenarios" className="flex flex-wrap gap-1.5">
+                  {BROWSER_SCENARIOS.map((item, idx) => {
+                    const active = item.id === scenario.id;
+                    return (
+                      <button
+                        key={item.id}
+                        id={`browser-scenario-${item.id}`}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        tabIndex={active ? 0 : -1}
+                        onClick={() => handleSelectScenario(item)}
+                        onKeyDown={(e) => handleScenarioKeyDown(e, idx)}
+                        className={`min-h-8 rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                          active
+                            ? 'bg-[#EEF3FF] text-[#124ED8]'
+                            : 'text-[#464F60] hover:bg-white hover:text-[#0D1118]'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
                 </div>
-              ) : (
-                <div className="bg-white">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(15,19,26,0.08)] bg-[#FAFBFD] px-4 py-2.5">
-                    <div role="tablist" aria-label="Browser simulator scenarios" className="flex flex-wrap gap-1">
-                      {BROWSER_SCENARIOS.map((item, idx) => {
-                        const active = item.id === scenario.id;
-                        return (
-                          <button
-                            key={item.id}
-                            id={`browser-scenario-${item.id}`}
-                            type="button"
-                            role="tab"
-                            aria-selected={active}
-                            tabIndex={active ? 0 : -1}
-                            onClick={() => handleSelectScenario(item)}
-                            onKeyDown={(e) => handleScenarioKeyDown(e, idx)}
-                            className={`min-h-8 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
-                              active
-                                ? 'bg-white text-[#124ED8] shadow-[0_1px_2px_rgba(15,19,26,0.06)]'
-                                : 'text-[#475061] hover:text-[#0F131A]'
-                            }`}
-                          >
-                            {item.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <span className="font-mono text-xs text-[#5C6678]">Offline simulator</span>
-                  </div>
+                <span className="font-mono text-xs text-[#5D677A]">Offline simulator</span>
+              </div>
 
-                  {/* Browser Toolbar */}
-                  <div className="flex items-center gap-2 border-b border-[rgba(15,19,26,0.08)] bg-white p-2.5">
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label="Browser back"
-                        disabled={viewStage === 'home'}
-                        onClick={() => setViewStage(viewStage === 'detail' ? 'results' : 'home')}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,19,26,0.08)] bg-white text-[#475061] transition-colors hover:bg-[#F5F6FA] disabled:opacity-40"
-                      >
-                        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Browser forward"
-                        disabled={!(viewStage === 'home' && typedText.length > 0)}
-                        onClick={() => setViewStage('results')}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,19,26,0.08)] bg-white text-[#475061] transition-colors hover:bg-[#F5F6FA] disabled:opacity-40"
-                      >
-                        <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Refresh browser"
-                        onClick={() => {
-                          setIsLoadingPage(true);
-                          schedule(240, () => setIsLoadingPage(false));
-                        }}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,19,26,0.08)] bg-white text-[#475061] transition-colors hover:bg-[#F5F6FA]"
-                      >
-                        <RefreshCw className={`h-4 w-4 ${isLoadingPage ? 'animate-spin' : ''}`} strokeWidth={1.75} aria-hidden="true" />
-                      </button>
-                    </div>
+              {/* Address & Nav Toolbar */}
+              <div className="flex items-center gap-2.5 border-b border-[rgba(13,17,24,0.08)] bg-white px-4 py-3">
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label="Browser back"
+                    disabled={viewStage === 'home'}
+                    onClick={() => setViewStage(viewStage === 'detail' ? 'results' : 'home')}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(13,17,24,0.08)] bg-white text-[#464F60] transition-colors hover:bg-[#F4F6FA] disabled:opacity-40"
+                  >
+                    <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Browser forward"
+                    disabled={!(viewStage === 'home' && typedText.length > 0)}
+                    onClick={() => setViewStage('results')}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(13,17,24,0.08)] bg-white text-[#464F60] transition-colors hover:bg-[#F4F6FA] disabled:opacity-40"
+                  >
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Refresh browser"
+                    onClick={() => {
+                      setIsLoadingPage(true);
+                      schedule(240, () => setIsLoadingPage(false));
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(13,17,24,0.08)] bg-white text-[#464F60] transition-colors hover:bg-[#F4F6FA]"
+                  >
+                    <RefreshCw className={`h-4 w-4 ${isLoadingPage ? 'animate-spin' : ''}`} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </div>
 
-                    <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[rgba(15,19,26,0.08)] bg-[#F5F6FA] px-3 py-2 font-mono text-xs text-[#475061]">
-                      <Lock className="h-3.5 w-3.5 shrink-0 text-[#5C6678]" strokeWidth={1.75} aria-hidden="true" />
-                      <span translate="no" className="truncate">{currentUrl}</span>
-                    </div>
-                  </div>
+                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-[rgba(13,17,24,0.08)] bg-[#F4F6FA] px-3.5 py-2 font-mono text-xs text-[#464F60]">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-[#5D677A]" strokeWidth={1.75} aria-hidden="true" />
+                  <span translate="no" className="truncate">{currentUrl}</span>
+                </div>
+              </div>
 
-                  {/* Progress Strip */}
-                  <div className="h-[2px] w-full overflow-hidden bg-[#ECEFF4]">
-                    <div
-                      className={`h-full bg-[#165DFF] transition-[width,opacity] duration-200 ${
-                        isLoadingPage ? 'w-3/4 opacity-100' : 'w-0 opacity-0'
-                      }`}
+              <div className="h-[2px] w-full overflow-hidden bg-[#EBEFF6]">
+                <div
+                  className={`h-full bg-[#165DFF] transition-[width,opacity] duration-200 ${
+                    isLoadingPage ? 'w-3/4 opacity-100' : 'w-0 opacity-0'
+                  }`}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr]">
+                <div className="flex flex-col justify-between gap-4 border-b border-[rgba(13,17,24,0.08)] bg-[#FAFBFE] p-5 lg:border-b-0 lg:border-r">
+                  <div className="space-y-3">
+                    <label htmlFor="browser-sim-prompt" className="block text-xs font-medium text-[#5D677A]">
+                      Browser instruction
+                    </label>
+                    <textarea
+                      id="browser-sim-prompt"
+                      name="browser-sim-prompt"
+                      rows={3}
+                      value={taskInput}
+                      onChange={(e) => setTaskInput(e.target.value)}
+                      placeholder="Describe a browser task…"
+                      className="w-full resize-none rounded-xl border border-[rgba(13,17,24,0.1)] bg-white px-3.5 py-2.5 text-xs leading-relaxed text-[#0D1118] placeholder:text-[#5D677A] focus:border-[#165DFF] focus-visible:outline-2 focus-visible:outline-[#165DFF]"
                     />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={runAgentDemo}
+                        disabled={isRunning}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#165DFF] px-4 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#0E4FD8] disabled:opacity-60"
+                      >
+                        {isRunning ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                            <span>Running…</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Run task</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => resetDemo()}
+                        aria-label="Reset browser simulator"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[rgba(13,17,24,0.1)] bg-white text-[#464F60] transition-colors hover:bg-[#EBEFF6]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
 
-                  {/* Prompt Bar + Browser Viewport */}
-                  <div className="grid grid-cols-1 sm:grid-cols-[248px_1fr]">
-                    <div className="flex flex-col justify-between gap-3 border-b border-[rgba(15,19,26,0.08)] bg-[#FAFBFD] p-4 sm:border-b-0 sm:border-r">
-                      <div className="space-y-2.5">
-                        <label htmlFor="browser-sim-prompt" className="block text-xs font-medium text-[#5C6678]">
-                          Instruction
-                        </label>
-                        <textarea
-                          id="browser-sim-prompt"
-                          name="browser-sim-prompt"
-                          rows={3}
-                          value={taskInput}
-                          onChange={(e) => setTaskInput(e.target.value)}
-                          placeholder="Describe a browser task…"
-                          className="w-full resize-none rounded-lg border border-[rgba(15,19,26,0.1)] bg-white px-3 py-2 text-xs leading-relaxed text-[#0F131A] placeholder:text-[#5C6678] focus:border-[#165DFF] focus-visible:outline-2 focus-visible:outline-[#165DFF]"
-                        />
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={runAgentDemo}
-                            disabled={isRunning}
-                            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#165DFF] px-3 text-xs font-medium text-white transition-colors duration-150 hover:bg-[#0E4FD8] disabled:opacity-60"
-                          >
-                            {isRunning ? (
-                              <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                                <span>Running…</span>
-                              </>
-                            ) : (
-                              <>
-                                <Play className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                                <span>Run task</span>
-                              </>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => resetDemo()}
-                            aria-label="Reset browser simulator"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(15,19,26,0.1)] bg-white text-[#475061] transition-colors hover:bg-[#ECEFF4]"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                          </button>
+                  <div aria-live="polite" className="border-t border-[rgba(13,17,24,0.08)] pt-4 text-xs text-[#464F60]">
+                    {activePhaseIndex >= 0 ? (
+                      <div className="space-y-1">
+                        <div className="font-mono text-[#124ED8] tabular-nums">
+                          {activePhaseIndex + 1}/{TIMELINE_PHASES.length} · {TIMELINE_PHASES[activePhaseIndex].label}
                         </div>
+                        <div className="text-[#5D677A]">{TIMELINE_PHASES[activePhaseIndex].detail}</div>
                       </div>
-
-                      <div aria-live="polite" className="border-t border-[rgba(15,19,26,0.08)] pt-3 text-xs text-[#475061]">
-                        {activePhaseIndex >= 0 ? (
-                          <div className="space-y-0.5">
-                            <div className="font-mono text-[#124ED8] tabular-nums">
-                              {activePhaseIndex + 1}/{TIMELINE_PHASES.length} · {TIMELINE_PHASES[activePhaseIndex].label}
-                            </div>
-                            <div className="text-[#5C6678]">{TIMELINE_PHASES[activePhaseIndex].detail}</div>
-                          </div>
-                        ) : (
-                          <span className="text-[#5C6678]">Press Run task to watch virtual pointer steps.</span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Browser Viewport */}
-                    <div className="relative min-h-[340px] overflow-hidden bg-white p-5">
-                      <div className="space-y-4">
-                        <div className="flex items-center gap-2 text-xs font-medium text-[#5C6678]">
-                          <Globe className="h-3.5 w-3.5 text-[#124ED8]" strokeWidth={1.75} aria-hidden="true" />
-                          <span>{scenario.tabTitle}</span>
-                        </div>
-
-                        <div className="flex flex-col gap-2 sm:flex-row">
-                          <input
-                            type="text"
-                            readOnly
-                            aria-label={scenario.searchPlaceholder}
-                            value={typedText}
-                            placeholder={scenario.searchPlaceholder}
-                            className={`min-h-9 flex-1 rounded-lg border bg-[#FAFBFD] px-3 font-mono text-xs text-[#0F131A] placeholder:text-[#5C6678] ${
-                              activePhaseIndex === 4 || activePhaseIndex === 5
-                                ? 'border-[#165DFF] ring-2 ring-[#C7D8FF]'
-                                : 'border-[rgba(15,19,26,0.1)]'
-                            }`}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!typedText) setTypedText(scenario.typedQuery);
-                              setViewStage('results');
-                            }}
-                            className="min-h-9 shrink-0 rounded-lg bg-[#0F131A] px-4 text-xs font-medium text-white transition-colors hover:bg-[#242B38]"
-                          >
-                            {scenario.actionButtonLabel}
-                          </button>
-                        </div>
-
-                        {viewStage === 'home' && (
-                          <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-                            <div className="rounded-xl border border-[rgba(15,19,26,0.08)] bg-[#FAFBFD] p-4">
-                              <div className="text-xs font-medium text-[#0F131A]">Structured DOM inspection</div>
-                              <p className="mt-1 text-xs leading-relaxed text-[#5C6678]">
-                                Reads accessibility roles and input targets before acting.
-                              </p>
-                            </div>
-                            <div className="rounded-xl border border-[rgba(15,19,26,0.08)] bg-[#FAFBFD] p-4">
-                              <div className="text-xs font-medium text-[#0F131A]">Verified navigation</div>
-                              <p className="mt-1 text-xs leading-relaxed text-[#5C6678]">
-                                Confirms HTTP responses and page state after every step.
-                              </p>
-                            </div>
-                          </div>
-                        )}
-
-                        {viewStage === 'results' && (
-                          <div className="space-y-2.5">
-                            <div className="font-mono text-xs text-[#5C6678]">
-                              Matches for “{typedText || scenario.typedQuery}”
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => setViewStage('detail')}
-                              className="w-full rounded-xl border border-[#C7D8FF] bg-[#EEF3FF]/60 p-4 text-left transition-colors hover:bg-[#EEF3FF]"
-                            >
-                              <div translate="no" className="font-mono text-xs text-[#124ED8]">{scenario.detailUrl}</div>
-                              <div className="mt-0.5 text-sm font-medium text-[#0F131A]">{scenario.summaryTitle}</div>
-                              <p className="mt-1 text-xs text-[#475061]">{scenario.summaryPoints[0]}</p>
-                            </button>
-                          </div>
-                        )}
-
-                        {viewStage === 'detail' && (
-                          <div aria-live="polite" className="space-y-2.5 rounded-xl border border-[#BDE7CA] bg-[#F0FDF4] p-4">
-                            <div className="flex items-center justify-between text-xs font-medium text-[#15803D]">
-                              <span>{showSummary ? 'Extracted summary' : 'Opened page'}</span>
-                              <span className="font-mono">200 OK</span>
-                            </div>
-                            <div className="text-sm font-medium text-[#0F131A]">{scenario.summaryTitle}</div>
-                            <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-[#475061]">
-                              {scenario.summaryPoints.map((pt) => (
-                                <li key={pt}>{pt}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-
-                      {showCursor && (
-                        <motion.div
-                          aria-hidden="true"
-                          animate={{
-                            left: `${cursorPos.x}%`,
-                            top: `${cursorPos.y}%`,
-                            scale: isClicking ? 0.9 : 1,
-                          }}
-                          transition={
-                            prefersReduced ? { duration: 0.05 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
-                          }
-                          className="pointer-events-none absolute z-20 -translate-x-1 -translate-y-1"
-                        >
-                          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                            <path
-                              d="M4 3L19 10.5L12.5 12.8L10.2 19.5L4 3Z"
-                              fill="#165DFF"
-                              stroke="#FFFFFF"
-                              strokeWidth="1.5"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </motion.div>
-                      )}
-                    </div>
+                    ) : (
+                      <span className="text-[#5D677A]">Press Run task to watch isolated virtual pointer navigation.</span>
+                    )}
                   </div>
                 </div>
-              )}
-            </SpatialCard3D>
+
+                {/* Live DOM Simulation Viewport */}
+                <div className="relative min-h-[360px] overflow-hidden bg-white p-6 sm:p-8">
+                  <div className="space-y-5">
+                    <div className="flex items-center gap-2 text-xs font-medium text-[#5D677A]">
+                      <Globe className="h-3.5 w-3.5 text-[#124ED8]" strokeWidth={1.75} aria-hidden="true" />
+                      <span>{scenario.tabTitle}</span>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5 sm:flex-row">
+                      <input
+                        type="text"
+                        readOnly
+                        aria-label={scenario.searchPlaceholder}
+                        value={typedText}
+                        placeholder={scenario.searchPlaceholder}
+                        className={`min-h-10 flex-1 rounded-xl border bg-[#FAFBFE] px-3.5 font-mono text-xs text-[#0D1118] placeholder:text-[#5D677A] ${
+                          activePhaseIndex === 4 || activePhaseIndex === 5
+                            ? 'border-[#165DFF] ring-2 ring-[#C7D8FF]'
+                            : 'border-[rgba(13,17,24,0.1)]'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!typedText) setTypedText(scenario.typedQuery);
+                          setViewStage('results');
+                        }}
+                        className="min-h-10 shrink-0 rounded-xl bg-[#0D1118] px-5 text-xs font-medium text-white transition-colors hover:bg-[#1E2533]"
+                      >
+                        {scenario.actionButtonLabel}
+                      </button>
+                    </div>
+
+                    {viewStage === 'home' && (
+                      <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-2">
+                        <div className="rounded-xl border border-[rgba(13,17,24,0.08)] bg-[#FAFBFE] p-4">
+                          <div className="text-xs font-medium text-[#0D1118]">Structured DOM inspection</div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#5D677A]">
+                            Reads accessibility roles and input targets before acting.
+                          </p>
+                        </div>
+                        <div className="rounded-xl border border-[rgba(13,17,24,0.08)] bg-[#FAFBFE] p-4">
+                          <div className="text-xs font-medium text-[#0D1118]">Verified navigation</div>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#5D677A]">
+                            Confirms HTTP responses and page state after every step.
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {viewStage === 'results' && (
+                      <div className="space-y-2.5">
+                        <div className="font-mono text-xs text-[#5D677A]">
+                          Matches for “{typedText || scenario.typedQuery}”
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setViewStage('detail')}
+                          className="w-full rounded-xl border border-[#C7D8FF] bg-[#EEF3FF]/60 p-4 text-left transition-colors hover:bg-[#EEF3FF]"
+                        >
+                          <div translate="no" className="font-mono text-xs text-[#124ED8]">{scenario.detailUrl}</div>
+                          <div className="mt-1 text-sm font-medium text-[#0D1118]">{scenario.summaryTitle}</div>
+                          <p className="mt-1 text-xs text-[#464F60]">{scenario.summaryPoints[0]}</p>
+                        </button>
+                      </div>
+                    )}
+
+                    {viewStage === 'detail' && (
+                      <div aria-live="polite" className="space-y-3 rounded-xl border border-[#BDE7CA] bg-[#F0FDF4] p-5">
+                        <div className="flex items-center justify-between text-xs font-medium text-[#15803D]">
+                          <span>{showSummary ? 'Extracted summary' : 'Opened page'}</span>
+                          <span className="font-mono">200 OK</span>
+                        </div>
+                        <div className="text-sm font-medium text-[#0D1118]">{scenario.summaryTitle}</div>
+                        <ul className="list-disc space-y-1.5 pl-4 text-xs leading-relaxed text-[#464F60]">
+                          {scenario.summaryPoints.map((pt) => (
+                            <li key={pt}>{pt}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {showCursor && (
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{
+                        left: `${cursorPos.x}%`,
+                        top: `${cursorPos.y}%`,
+                        scale: isClicking ? 0.9 : 1,
+                      }}
+                      transition={
+                        prefersReduced ? { duration: 0.05 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      className="pointer-events-none absolute z-20 -translate-x-1 -translate-y-1"
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path
+                          d="M4 3L19 10.5L12.5 12.8L10.2 19.5L4 3Z"
+                          fill="#165DFF"
+                          stroke="#FFFFFF"
+                          strokeWidth="1.5"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </motion.div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </SpatialCard3D>
+
+        {/* Clean 3-Column Horizontal Editorial Capabilities Strip Below Stage */}
+        <div className="grid grid-cols-1 gap-8 border-t border-[rgba(13,17,24,0.08)] pt-10 md:grid-cols-3">
+          <div className="flex items-start gap-3">
+            <Crosshair className="mt-0.5 h-4 w-4 shrink-0 text-[#124ED8]" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-medium text-[#0D1118]">Ask KRYTH element picker</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#464F60]">
+                Click any element inside an active tab to attach its selector and bounding region directly to your prompt.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-medium text-[#0D1118]">Authentic site rendering</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#464F60]">
+                KRYTH never overrides styles on third-party websites, so local staging apps test under true browser conditions.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <h3 className="text-sm font-medium text-[#0D1118]">Dynamic panel parking</h3>
+              <p className="mt-1 text-xs leading-relaxed text-[#464F60]">
+                Child WebView2 views open beside chat when needed and park cleanly when dismissed without hogging desktop windows.
+              </p>
+            </div>
           </div>
         </div>
       </div>

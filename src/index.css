@@ -5,16 +5,18 @@
   --font-sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
-  /* Luminous Architectural Daylight + KRYTH Cobalt Ramp */
-  --color-studio: #f5f6fa;
+  /* Architectural Daylight + Obsidian Contrast + KRYTH Cobalt */
+  --color-studio: #f4f6fa;
   --color-sheet: #ffffff;
-  --color-elevated: #fafbfd;
-  --color-recessed: #eceff4;
-  --color-hairline: rgba(15, 19, 26, 0.08);
-  --color-hairline-strong: rgba(15, 19, 26, 0.14);
-  --color-ink: #0f131a;
-  --color-secondary: #475061;
-  --color-muted: #5c6678;
+  --color-elevated: #fafbfe;
+  --color-recessed: #ebeff6;
+  --color-obsidian: #0d1118;
+  --color-obsidian-soft: #151b26;
+  --color-hairline: rgba(13, 17, 24, 0.08);
+  --color-hairline-strong: rgba(13, 17, 24, 0.16);
+  --color-ink: #0d1118;
+  --color-secondary: #464f60;
+  --color-muted: #5d677a;
 
   /* KRYTH Cobalt reserved for primary actions, focus rings, active indicators */
   --color-accent: #165dff;
@@ -23,7 +25,7 @@
   --color-accent-tint: #eef3ff;
   --color-accent-border: #c7d8ff;
 
-  /* Semantic Status (4.5:1+ contrast on light studio surfaces) */
+  /* Status tokens (4.5:1+ contrast on light studio surfaces) */
   --color-success: #15803d;
   --color-success-bg: #f0fdf4;
   --color-success-border: #bde7ca;
@@ -38,8 +40,8 @@
 @layer base {
   html {
     color-scheme: light;
-    background-color: #f5f6fa;
-    color: #0f131a;
+    background-color: #f4f6fa;
+    color: #0d1118;
     font-family: var(--font-sans);
     scroll-padding-top: 96px;
     -webkit-font-smoothing: antialiased;
@@ -81,7 +83,6 @@
   }
 }
 
-/* Spacious studio scrollbar for interactive workbench panes */
 .kryth-scroll::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -90,60 +91,29 @@
   background: transparent;
 }
 .kryth-scroll::-webkit-scrollbar-thumb {
-  background: rgba(15, 19, 26, 0.16);
+  background: rgba(13, 17, 24, 0.16);
   border-radius: 3px;
 }
 .kryth-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(15, 19, 26, 0.28);
+  background: rgba(13, 17, 24, 0.28);
 }
 
-/* MotionSites-inspired architectural spatial surfaces */
 .studio-window {
-  border: 1px solid rgba(15, 19, 26, 0.08);
+  border: 1px solid rgba(13, 17, 24, 0.08);
   background-color: #ffffff;
   box-shadow:
-    0 1px 2px rgba(15, 19, 26, 0.04),
-    0 24px 64px -28px rgba(15, 19, 26, 0.16);
+    0 1px 2px rgba(13, 17, 24, 0.04),
+    0 28px 72px -32px rgba(13, 17, 24, 0.18);
 }
 
-.studio-sheet {
-  border: 1px solid rgba(15, 19, 26, 0.08);
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px rgba(15, 19, 26, 0.03);
-}
-
-/* Nav link editorial underline wipe */
-.nav-link-wipe {
-  position: relative;
-}
-.nav-link-wipe::after {
-  content: "";
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 4px;
-  height: 1.5px;
-  background-color: #165dff;
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.nav-link-wipe:hover::after,
-.nav-link-wipe[aria-current="location"]::after {
-  transform: scaleX(1);
-  transform-origin: left center;
-}
-
-/* Perspective wrapper for tactile 3D tilt frames */
 .spatial-perspective {
-  perspective: 1600px;
+  perspective: 1800px;
 }
 
-/* Single calm hero entrance */
 @keyframes hero-settle {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -152,15 +122,12 @@
 }
 
 .hero-settle {
-  animation: hero-settle 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-settle 540ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-settle {
     animation: none;
-  }
-  .nav-link-wipe::after {
-    transition: none;
   }
   *,
   *::before,

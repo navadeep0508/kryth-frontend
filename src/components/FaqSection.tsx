@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { SectionHeading } from './SectionHeading';
 
 interface FaqItem {
   id: string;
@@ -58,65 +59,63 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-b border-[rgba(15,19,26,0.08)] bg-white px-6 py-24 sm:px-8 sm:py-32 lg:px-12 lg:py-36"
+      className="border-b border-[rgba(13,17,24,0.08)] bg-white px-6 py-28 sm:px-8 sm:py-36 lg:px-12"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <div className="lg:sticky lg:top-28">
-            <p className="font-mono text-xs text-[#5C6678]">Questions and answers</p>
-            <h2 className="mt-3 font-display text-3xl font-medium tracking-[-0.03em] text-[#0F131A] sm:text-4xl">
-              Frequently asked questions
-            </h2>
-            <p className="mt-4 text-base leading-[1.65] text-[#475061]">
-              Practical details on permissions, Shadow-Git rewind, local privacy, and installing KRYTH on Windows.
-            </p>
-          </div>
-        </div>
+      <div className="mx-auto max-w-3xl space-y-12">
+        <SectionHeading
+          align="center"
+          label="Questions and answers"
+          title="Frequently asked questions"
+          description="Details on permissions, Shadow-Git rewind, local privacy, and installing KRYTH on Windows."
+        />
 
-        <div className="lg:col-span-8">
-          <div className="divide-y divide-[rgba(15,19,26,0.08)] border-y border-[rgba(15,19,26,0.08)]">
-            {FAQ_ITEMS.map((item, idx) => {
-              const isOpen = openIndex === idx;
-              const btnId = `faq-trigger-${item.id}`;
-              const panelId = `faq-panel-${item.id}`;
-              return (
-                <div key={item.id}>
-                  <h3>
-                    <button
-                      id={btnId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpenIndex(isOpen ? null : idx)}
-                      className="flex min-h-16 w-full items-center justify-between gap-4 py-5 text-left transition-colors duration-150 hover:text-[#124ED8]"
-                    >
-                      <span className="font-display text-base font-medium text-[#0F131A] sm:text-lg">
+        <div className="divide-y divide-[rgba(13,17,24,0.08)] border-y border-[rgba(13,17,24,0.08)]">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openIndex === idx;
+            const btnId = `faq-trigger-${item.id}`;
+            const panelId = `faq-panel-${item.id}`;
+            return (
+              <div key={item.id}>
+                <h3>
+                  <button
+                    id={btnId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenIndex(isOpen ? null : idx)}
+                    className="flex min-h-16 w-full items-center justify-between gap-4 py-5 text-left transition-colors duration-150 hover:text-[#124ED8]"
+                  >
+                    <span className="flex items-baseline gap-4">
+                      <span className="font-mono text-xs tabular-nums text-[#5D677A]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span className="font-display text-base font-medium text-[#0D1118] sm:text-lg">
                         {item.question}
                       </span>
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-[transform,background-color,border-color,color] duration-150 ${
-                          isOpen
-                            ? 'rotate-180 border-[#C7D8FF] bg-[#EEF3FF] text-[#124ED8]'
-                            : 'border-[rgba(15,19,26,0.1)] bg-[#F5F6FA] text-[#5C6678]'
-                        }`}
-                      >
-                        <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                      </span>
-                    </button>
-                  </h3>
-                  <div
-                    id={panelId}
-                    role="region"
-                    aria-labelledby={btnId}
-                    hidden={!isOpen}
-                    className="pb-6 pr-12"
-                  >
-                    <p className="text-sm leading-relaxed text-[#475061] sm:text-base">{item.answer}</p>
-                  </div>
+                    </span>
+                    <span
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-150 ${
+                        isOpen
+                          ? 'rotate-180 border-[#C7D8FF] bg-[#EEF3FF] text-[#124ED8]'
+                          : 'border-[rgba(13,17,24,0.1)] bg-[#F4F6FA] text-[#5D677A]'
+                      }`}
+                    >
+                      <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={btnId}
+                  hidden={!isOpen}
+                  className="pb-6 pl-8 pr-10"
+                >
+                  <p className="text-sm leading-relaxed text-[#464F60] sm:text-base">{item.answer}</p>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

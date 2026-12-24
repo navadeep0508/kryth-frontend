@@ -103,17 +103,15 @@ const FRAG_SHADER = /* glsl */ `
     float luma = dot(color, vec3(0.2125, 0.7154, 0.0721));
     color = mix(vec3(luma), color, uSaturation);
 
-    // Subtle cool optical crown-glass volume tint so the crystal slab reads in bright studio daylight
-    color = mix(color, vec3(0.87, 0.92, 0.99), uBackside > 0.5 ? 0.24 : 0.16);
+    color = mix(color, vec3(0.88, 0.925, 0.995), uBackside > 0.5 ? 0.22 : 0.14);
 
-    // Dual-light studio specular + refined Fresnel rim in sapphire cobalt & daylight white
     float spec = specTerm(n, eye, uLight, uShininess, uDiffuseness)
                + 0.4 * specTerm(n, eye, vec3(1.0, 1.0, -0.8), uShininess * 0.65, uDiffuseness * 0.5);
-    color += vec3(clamp(spec, 0.0, 0.55)) * (uBackside > 0.5 ? 0.2 : 0.65);
+    color += vec3(clamp(spec, 0.0, 0.55)) * (uBackside > 0.5 ? 0.2 : 0.68);
 
     float fresnel = pow(clamp(1.0 + dot(eye, n), 0.0, 1.0), uFresnelPower);
-    vec3 sapphireRim = vec3(0.18, 0.42, 0.96);
-    color = mix(color, sapphireRim, fresnel * (uBackside > 0.5 ? 0.22 : 0.42));
+    vec3 sapphireRim = vec3(0.14, 0.40, 0.96);
+    color = mix(color, sapphireRim, fresnel * (uBackside > 0.5 ? 0.22 : 0.44));
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
@@ -189,10 +187,10 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
     }
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setClearColor(0xf5f6fa, 1);
+    renderer.setClearColor(0xf4f6fa, 1);
 
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, 0, 9.2);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.set(0, 0, 10.5);
     camera.lookAt(0, 0, 0);
 
     const bgCanvas = document.createElement('canvas');
@@ -215,52 +213,36 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
       bgCtx.save();
       bgCtx.scale(dpr, dpr);
 
-      bgCtx.fillStyle = '#F5F6FA';
+      bgCtx.fillStyle = '#F4F6FA';
       bgCtx.fillRect(0, 0, width, height);
 
       const cx = width * 0.5;
-      const cy = height * 0.48;
+      const cy = height * 0.5;
       const unit = Math.min(width, height);
 
-      bgCtx.strokeStyle = 'rgba(15, 19, 26, 0.065)';
+      // Panoramic horizontal architectural drafting axis + concentric spatial rings
+      bgCtx.strokeStyle = 'rgba(13, 17, 24, 0.055)';
       bgCtx.lineWidth = 1;
-      [0.21, 0.30, 0.39].forEach((rRatio) => {
+      [0.32, 0.44, 0.58].forEach((rRatio) => {
         bgCtx.beginPath();
         bgCtx.arc(cx, cy, unit * rRatio, 0, Math.PI * 2);
         bgCtx.stroke();
       });
 
-      bgCtx.strokeStyle = 'rgba(15, 19, 26, 0.05)';
       bgCtx.beginPath();
-      bgCtx.moveTo(cx - unit * 0.40, cy);
-      bgCtx.lineTo(cx + unit * 0.40, cy);
-      bgCtx.moveTo(cx, cy - unit * 0.40);
-      bgCtx.lineTo(cx, cy + unit * 0.40);
+      bgCtx.moveTo(width * 0.06, cy);
+      bgCtx.lineTo(width * 0.94, cy);
+      bgCtx.moveTo(cx, height * 0.08);
+      bgCtx.lineTo(cx, height * 0.92);
       bgCtx.stroke();
 
-      bgCtx.fillStyle = 'rgba(22, 93, 255, 0.45)';
-      const rTick = unit * 0.30;
-      for (let i = 0; i < 12; i++) {
-        const ang = (i * Math.PI) / 6;
-        const tx = cx + Math.cos(ang) * rTick;
-        const ty = cy + Math.sin(ang) * rTick;
-        bgCtx.beginPath();
-        bgCtx.arc(tx, ty, i % 3 === 0 ? 2.2 : 1.2, 0, Math.PI * 2);
-        bgCtx.fill();
-      }
-
-      // Fit cleanly inside the safe central circle so edge radial feathering never clips letterforms
-      const fontPx = Math.max(36, Math.min(height * 0.145, width * 0.135));
+      // Subtle architectural KRYTH centerpiece typography behind the crystal
+      const fontPx = Math.max(42, Math.min(height * 0.28, width * 0.14));
       bgCtx.font = `600 ${fontPx}px "Instrument Sans", "Segoe UI", system-ui, sans-serif`;
       bgCtx.textAlign = 'center';
       bgCtx.textBaseline = 'middle';
-      bgCtx.fillStyle = 'rgba(15, 19, 26, 0.13)';
-      bgCtx.fillText('KRYTH', cx, cy - fontPx * 0.06);
-
-      const subPx = Math.max(10, unit * 0.022);
-      bgCtx.font = `500 ${subPx}px "JetBrains Mono", Consolas, monospace`;
-      bgCtx.fillStyle = 'rgba(22, 93, 255, 0.55)';
-      bgCtx.fillText('WINDOWS x64 · WEBVIEW2 · CONPTY', cx, cy + fontPx * 0.62);
+      bgCtx.fillStyle = 'rgba(13, 17, 24, 0.085)';
+      bgCtx.fillText('KRYTH', cx, cy);
 
       bgCtx.restore();
       bgTex.needsUpdate = true;
@@ -281,9 +263,9 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
 
     const scene = new THREE.Scene();
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
     keyLight.position.set(3.5, 4.5, 5);
-    const rimLight = new THREE.DirectionalLight(0x165dff, 1.15);
+    const rimLight = new THREE.DirectionalLight(0x165dff, 1.2);
     rimLight.position.set(-4, -2, 3);
     scene.add(ambientLight, keyLight, rimLight);
 
@@ -293,20 +275,22 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
     pivot.add(spinner);
     scene.add(pivot);
 
+    // Sculptural panoramic assembly:
+    // Center refractive KRYTH crystal + two flanking 3D floating architectural glass workspace wings!
     const innerGroup = new THREE.Group();
 
     const coreGeo = new THREE.OctahedronGeometry(0.18, 0);
     const coreMat = new THREE.MeshStandardMaterial({
       color: 0x165dff,
       emissive: 0x0b369c,
-      emissiveIntensity: 0.3,
-      roughness: 0.18,
+      emissiveIntensity: 0.32,
+      roughness: 0.16,
       metalness: 0.25,
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     coreSpinner.add(coreMesh);
 
-    const ribGeo = new THREE.BoxGeometry(0.02, 0.5, 0.02);
+    const ribGeo = new THREE.BoxGeometry(0.02, 0.52, 0.02);
     const ribMat = new THREE.MeshStandardMaterial({
       color: 0x165dff,
       roughness: 0.2,
@@ -319,7 +303,6 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
       rib.rotation.x = idx % 2 === 0 ? 0.18 : -0.18;
       coreSpinner.add(rib);
     });
-
     innerGroup.add(coreSpinner);
 
     const slabSpecs: Array<{
@@ -331,25 +314,25 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
       edgeColor: number;
     }> = [
       {
-        size: [0.22, 0.60, 0.024],
-        pos: [-0.24, 0.0, -0.15],
-        rot: [0, 0.12, 0],
+        size: [0.24, 0.58, 0.024],
+        pos: [-0.25, 0.0, -0.16],
+        rot: [0, 0.15, 0],
         color: 0xe6ebf5,
         opacity: 0.88,
         edgeColor: 0x64748b,
       },
       {
-        size: [0.44, 0.60, 0.026],
+        size: [0.46, 0.58, 0.026],
         pos: [0.05, 0.02, 0.04],
         rot: [0, 0, 0],
         color: 0xffffff,
-        opacity: 0.92,
+        opacity: 0.94,
         edgeColor: 0x165dff,
       },
       {
-        size: [0.32, 0.54, 0.022],
-        pos: [0.22, -0.02, 0.21],
-        rot: [0, -0.15, 0],
+        size: [0.34, 0.54, 0.022],
+        pos: [0.24, -0.02, 0.22],
+        rot: [0, -0.16, 0],
         color: 0xdbe7ff,
         opacity: 0.84,
         edgeColor: 0x165dff,
@@ -372,7 +355,7 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
         color: spec.color,
         transparent: true,
         opacity: spec.opacity,
-        roughness: 0.25,
+        roughness: 0.24,
         metalness: 0.08,
       });
       const slab = new THREE.Mesh(geo, mat);
@@ -385,21 +368,54 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
         transparent: true,
         opacity: spec.edgeColor === 0x165dff ? 0.55 : 0.35,
       });
-      const wire = new THREE.LineSegments(edges, lineMat);
-      slab.add(wire);
-
+      slab.add(new THREE.LineSegments(edges, lineMat));
       innerGroup.add(slab);
       disposables.push(geo, mat, edges, lineMat);
     });
 
-    const ringGeo = new THREE.TorusGeometry(0.84, 0.005, 8, 96);
+    // Two wide flanking spatial architectural wing panes orbiting smoothly on left/right axes
+    const wingGeo = new RoundedBoxGeometry(0.46, 0.32, 0.016, 3, 0.018);
+    const wingEdgeGeo = new THREE.EdgesGeometry(wingGeo);
+    const leftWingMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.2,
+    });
+    const rightWingMat = new THREE.MeshStandardMaterial({
+      color: 0xeef3ff,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.2,
+    });
+    const wingEdgeMat = new THREE.LineBasicMaterial({
+      color: 0x165dff,
+      transparent: true,
+      opacity: 0.32,
+    });
+
+    const leftWing = new THREE.Mesh(wingGeo, leftWingMat);
+    leftWing.position.set(-1.12, -0.06, -0.35);
+    leftWing.rotation.set(0.12, 0.38, -0.04);
+    leftWing.add(new THREE.LineSegments(wingEdgeGeo, wingEdgeMat));
+
+    const rightWing = new THREE.Mesh(wingGeo, rightWingMat);
+    rightWing.position.set(1.12, 0.06, -0.28);
+    rightWing.rotation.set(-0.08, -0.38, 0.04);
+    rightWing.add(new THREE.LineSegments(wingEdgeGeo, wingEdgeMat));
+
+    pivot.add(leftWing, rightWing);
+    disposables.push(wingGeo, wingEdgeGeo, leftWingMat, rightWingMat, wingEdgeMat);
+
+    // Wide orbital trajectory ring
+    const ringGeo = new THREE.TorusGeometry(0.92, 0.0045, 8, 128);
     const ringMat = new THREE.MeshBasicMaterial({
       color: 0x165dff,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.26,
     });
     const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
-    orbitalRing.rotation.set(Math.PI / 2.4, 0.28, 0);
+    orbitalRing.rotation.set(Math.PI / 2.3, 0.22, 0);
     spinner.add(orbitalRing);
     disposables.push(ringGeo, ringMat);
 
@@ -480,9 +496,13 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
 
       const fovRad = (camera.fov * Math.PI) / 180;
       const visH = 2 * Math.tan(fovRad / 2) * camera.position.z;
-      const pxSize = Math.min(height * 0.66, width * 0.66);
+      const pxSize = Math.min(height * 0.78, width * 0.56);
       const scale = (pxSize / height) * visH * 0.72;
       pivot.scale.setScalar(scale);
+
+      const hideWings = width < 640;
+      leftWing.visible = !hideWings;
+      rightWing.visible = !hideWings;
     };
 
     layout();
@@ -514,7 +534,7 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch {
-          // Ignore if synthetic event
+          // Ignore
         }
       }
       dragging = true;
@@ -529,10 +549,8 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
     const onPointerMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        hoverOffsetX = THREE.MathUtils.clamp(nx, -1, 1);
-        hoverOffsetY = THREE.MathUtils.clamp(ny, -1, 1);
+        hoverOffsetX = THREE.MathUtils.clamp(((e.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
+        hoverOffsetY = THREE.MathUtils.clamp(((e.clientY - rect.top) / rect.height) * 2 - 1, -1, 1);
       }
 
       if (!dragging) return;
@@ -579,6 +597,12 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
       const frameRatio = dt * 60;
 
       uLight.set(-1 + hoverOffsetX * 0.6, 1 - hoverOffsetY * 0.5, 1.1);
+
+      // Gentle camera parallax for flanking architectural wings
+      if (!prefersReducedMotion) {
+        pivot.rotation.y += (hoverOffsetX * 0.08 - pivot.rotation.y) * 0.05 * frameRatio;
+        pivot.rotation.x += (-hoverOffsetY * 0.05 - pivot.rotation.x) * 0.05 * frameRatio;
+      }
 
       if (snapActiveRef.current && targetQuatRef.current && !dragging) {
         spinner.quaternion.slerp(targetQuatRef.current, Math.min(1, 0.09 * frameRatio));
@@ -658,14 +682,14 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
       {webglReady ? (
         <canvas
           ref={canvasRef}
-          aria-label="Interactive 3D KRYTH workspace crystal. Drag to orbit or select a subsystem angle below."
+          aria-label="Interactive 3D KRYTH workspace crystal. Drag to orbit or switch subsystem view."
           className={`block h-full w-full ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
         />
       ) : (
         <div className="spatial-perspective flex h-full w-full items-center justify-center">
           <div
             style={{ transform: 'rotateX(-18deg) rotateY(28deg)', transformStyle: 'preserve-3d' }}
-            className="relative h-56 w-56 rounded-3xl border border-[rgba(15,19,26,0.14)] bg-white/80 shadow-2xl backdrop-blur-md"
+            className="relative h-56 w-56 rounded-3xl border border-[rgba(13,17,24,0.14)] bg-white/80 shadow-2xl backdrop-blur-md"
           >
             <div
               style={{ transform: 'translateZ(28px)' }}
@@ -675,18 +699,19 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
         </div>
       )}
 
-      {/* Subtle corner drag hint (top-right so bottom facet strip stays cleanly on a single line) */}
-      <div className="pointer-events-none absolute top-3 right-3 z-10 hidden sm:block">
-        <span className="inline-block rounded-lg border border-[rgba(15,19,26,0.08)] bg-white/85 px-2.5 py-1 font-mono text-[11px] text-[#5C6678] backdrop-blur-sm">
-          Drag crystal to orbit
+      {/* Subtle corner drag cue */}
+      <div className="pointer-events-none absolute top-3 right-6 z-10 hidden sm:block">
+        <span className="inline-block rounded-full border border-[rgba(13,17,24,0.08)] bg-white/85 px-3 py-1 font-mono text-[11px] text-[#5D677A] backdrop-blur-sm">
+          Drag 3D assembly
         </span>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex justify-center sm:inset-x-4 sm:bottom-4">
+      {/* Centered bottom orbital angle selector bar */}
+      <div className="pointer-events-none absolute inset-x-4 bottom-4 z-10 flex justify-center">
         <div
           role="tablist"
           aria-label="Rotate 3D workspace view"
-          className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1 rounded-xl border border-[rgba(15,19,26,0.08)] bg-white/90 p-1 backdrop-blur-md shadow-[0_8px_24px_-12px_rgba(15,19,26,0.12)]"
+          className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-[rgba(13,17,24,0.1)] bg-white/90 p-1 shadow-[0_10px_30px_-12px_rgba(13,17,24,0.14)] backdrop-blur-md"
         >
           {OPTICAL_FACETS.map((facet) => {
             const active = facet.id === activeFacet;
@@ -697,10 +722,10 @@ export function KrythOpticalStage({ activeFacet, onSelectFacet }: KrythOpticalSt
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelectFacet(facet.id)}
-                className={`min-h-8 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-8 whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
                   active
                     ? 'bg-[#165DFF] text-white'
-                    : 'text-[#475061] hover:bg-[#F5F6FA] hover:text-[#0F131A]'
+                    : 'text-[#464F60] hover:bg-[#F4F6FA] hover:text-[#0D1118]'
                 }`}
               >
                 {facet.label}

@@ -11,75 +11,65 @@ export function HeroSection() {
   return (
     <section
       id="product"
-      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[rgba(15,19,26,0.08)] bg-[#F5F6FA] pt-24 pb-10 sm:pt-28 lg:pt-28 lg:pb-14"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[rgba(13,17,24,0.08)] bg-[#F4F6FA] pt-24 pb-5 sm:pt-24 sm:pb-6"
     >
-      <div className="hero-settle relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 px-6 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12">
-        {/* Left Spatial Typography Column — generous breathing room, light daylight editorial rhythm */}
-        <div className="flex flex-col justify-center lg:col-span-6 lg:py-8">
-          <p className="font-mono text-xs text-[#5C6678]">
-            <span translate="no">Windows 10 &amp; 11 (x64)</span> · <span translate="no">{RELEASE.versionTag}</span> · {RELEASE.size}
-          </p>
+      {/* Top Monumental Centered Editorial Block — zero side column boxes, vast studio air */}
+      <div className="hero-settle relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-6 text-center sm:px-8">
+        <p className="font-mono text-xs text-[#5D677A]">
+          <span translate="no">Windows 10 &amp; 11 (x64)</span> · <span translate="no">{RELEASE.versionTag}</span> · {RELEASE.size}
+        </p>
 
-          <h1 className="mt-5 font-display text-[40px] font-medium leading-[1.01] tracking-[-0.035em] text-[#0F131A] text-balance sm:text-[56px] lg:text-[68px]">
-            One Windows workspace to build, browse, and verify
-          </h1>
+        <h1 className="mt-3 font-display text-[40px] font-medium leading-[0.98] tracking-[-0.04em] text-[#0D1118] text-balance sm:text-[60px] lg:text-[72px]">
+          Build, browse, and verify in one calm window
+        </h1>
 
-          <p className="mt-6 max-w-[33rem] text-base leading-[1.65] text-[#475061] text-pretty sm:text-[18px]">
-            Ask in plain English. <span translate="no">KRYTH</span> inspects your repository, stages diffs, runs checks in <span translate="no">ConPTY</span>, drives an embedded <span translate="no">WebView2</span> browser, and verifies every change locally.
-          </p>
+        <p className="mt-4 max-w-2xl text-base leading-[1.6] text-[#464F60] text-pretty sm:text-[17px]">
+          Ask in plain English. <span translate="no">KRYTH</span> reads your repository, stages diffs, drives <span translate="no">ConPTY</span> and embedded <span translate="no">Edge WebView2</span>, and checks results locally.
+        </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3.5">
-            <a
-              href="#download"
-              className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#165DFF] px-6 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_28px_-10px_rgba(22,93,255,0.5)] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0E4FD8] active:scale-[0.98]"
-            >
-              <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              <span>Download for Windows</span>
-            </a>
-            <a
-              href="#workbench"
-              className="inline-flex h-12 items-center rounded-xl border border-[rgba(15,19,26,0.1)] bg-white px-6 text-sm font-medium text-[#0F131A] shadow-[0_1px_2px_rgba(15,19,26,0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-[rgba(15,19,26,0.2)] active:scale-[0.98]"
-            >
-              Explore the space
-            </a>
-          </div>
-
-          {/* Live active 3D subsystem focal telemetry */}
-          <div
-            aria-live="polite"
-            className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgba(15,19,26,0.08)] pt-6 text-xs text-[#475061]"
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#download"
+            className="inline-flex h-11 items-center gap-2 rounded-full bg-[#165DFF] px-7 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_14px_32px_-10px_rgba(22,93,255,0.5)] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0E4FD8] active:scale-[0.98]"
           >
-            <span className="inline-flex items-center gap-2 font-medium text-[#0F131A]">
-              <span className="h-2 w-2 rounded-full bg-[#15803D]" aria-hidden="true" />
-              <span>{currentFacet.label}</span>
-            </span>
-            <span translate="no" className="font-mono text-[#5C6678]">
-              {currentFacet.spec}
-            </span>
-          </div>
-        </div>
-
-        {/* Right Interactive Three.js 3D Optical Glass Monolith Stage */}
-        <div className="relative h-[380px] sm:h-[460px] lg:col-span-6 lg:h-[620px]">
-          <KrythOpticalStage activeFacet={activeFacet} onSelectFacet={setActiveFacet} />
-          {/* Feather the canvas edges gently into #F5F6FA studio ground */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side_at_50%_50%,transparent_72%,#F5F6FA_100%)]"
-          />
+            <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>Download for Windows</span>
+          </a>
+          <a
+            href="#workbench"
+            className="inline-flex h-11 items-center rounded-full border border-[rgba(13,17,24,0.12)] bg-white px-7 text-sm font-medium text-[#0D1118] shadow-[0_1px_2px_rgba(13,17,24,0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-[rgba(13,17,24,0.24)] active:scale-[0.98]"
+          >
+            Enter 3D space
+          </a>
         </div>
       </div>
 
-      {/* Spacious scroll prompt at lower fold */}
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-4 text-xs text-[#5C6678] sm:px-8 lg:px-12">
+      {/* Edge-to-Edge Panoramic Interactive 3D Three.js Stage commanding the center-lower canvas */}
+      <div className="relative mx-auto mt-2 h-[320px] w-full max-w-6xl sm:h-[370px] lg:h-[400px]">
+        <KrythOpticalStage activeFacet={activeFacet} onSelectFacet={setActiveFacet} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side_at_50%_50%,transparent_76%,#F4F6FA_100%)]"
+        />
+      </div>
+
+      {/* Clean Architectural Footer Bar of Hero */}
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-4 px-6 pt-3 text-xs text-[#5D677A] sm:px-8 lg:px-12">
+        <div aria-live="polite" className="inline-flex items-center gap-2.5">
+          <span className="h-2 w-2 rounded-full bg-[#15803D]" aria-hidden="true" />
+          <span className="font-medium text-[#0D1118]">{currentFacet.label}</span>
+          <span translate="no" className="hidden font-mono text-[#5D677A] sm:inline">
+            {currentFacet.spec}
+          </span>
+        </div>
+
         <a
           href="#workbench"
-          className="inline-flex items-center gap-2 py-1 font-medium text-[#475061] transition-colors hover:text-[#0F131A]"
+          className="inline-flex items-center gap-2 font-medium text-[#464F60] transition-colors hover:text-[#0D1118]"
         >
-          <span>Scroll into workspace</span>
+          <span>Scroll into space</span>
           <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
         </a>
-        <span className="hidden font-mono sm:inline">Zero telemetry · Windows Credential Manager</span>
       </div>
     </section>
   );
