@@ -1,55 +1,36 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { SectionHeading } from './SectionHeading';
 
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-}
-
-const FAQ_ITEMS: FaqItem[] = [
+const FAQ_ITEMS = [
   {
     id: 'what-is-kryth',
     question: 'What is KRYTH and how is it built?',
     answer:
-      'KRYTH is a native Windows desktop AI workspace combining a Tauri 2 and Rust shell with a supervised Python runtime (kryth-bridge) and an embedded Microsoft Edge WebView2 browser. You ask in plain English; KRYTH inspects your project, plans changes, edits files with diffs, runs commands, and verifies results in one window.',
+      'KRYTH is a native Windows desktop AI workspace pairing a Tauri 2 and Rust shell with a supervised Python runtime (kryth-bridge) and an embedded Microsoft Edge WebView2 browser.',
   },
   {
     id: 'control-modes',
     question: 'How do I control what KRYTH is allowed to change?',
     answer:
-      'Choose between Manual, Audit & Verify, Code & Diff, and Autonomous modes. Even in Autonomous mode, canonical path checks block ../ traversals, UNC paths, and external NTFS junctions or symlinks outside your selected project folder.',
+      'Switch between Manual, Audit & Verify, Code & Diff, and Autonomous modes. Canonical resolve_path() checks fail closed on ../ traversals, UNC paths, and external NTFS junctions.',
   },
   {
     id: 'undo-rewind',
-    question: 'Can I undo edits KRYTH makes?',
+    question: 'Can I undo edits and rewind checkpoints?',
     answer:
-      'Yes. KRYTH records non-destructive Shadow-Git checkpoints and verifies file state before writing so unsaved changes are never overwritten. Open Memory & Checkpoints or History to inspect diffs or rewind both workspace files and conversation state.',
+      'Yes. Shadow-Git snapshots capture workspace state before writes, and base_sha disk checks pause mutations automatically if local edits occurred outside KRYTH.',
   },
   {
     id: 'privacy-keys',
     question: 'How are API keys stored and is telemetry collected?',
     answer:
-      'KRYTH collects zero telemetry. Provider API keys are stored locally in Windows Credential Manager with ACL-hardened fallback and redacted from logs. Prompts and inspected workspace context go only to the cloud API (OpenAI, Anthropic, Gemini, NVIDIA NIM, OpenRouter, Groq, DeepSeek, Mistral) or local server (Ollama, LM Studio) you configure.',
+      'Zero telemetry is collected. Provider keys stay encrypted in Windows Credential Manager and redact from bridge logs; prompts go only to your configured provider or local Ollama/LM Studio server.',
   },
   {
-    id: 'builtin-browser',
-    question: 'How does the built-in browser avoid taking over my cursor?',
+    id: 'smartscreen',
+    question: 'Why does Windows SmartScreen prompt on v0.1.0?',
     answer:
-      'KRYTH embeds child Edge WebView2 tabs inside the right panel and drives pages using DOM inspection and an isolated virtual pointer without hijacking your physical mouse or keyboard. You can also click Ask KRYTH to pick any page element and attach it directly to a prompt.',
-  },
-  {
-    id: 'smartscreen-startup',
-    question: 'Why does Windows SmartScreen prompt on v0.1.0, and how long is startup?',
-    answer:
-      'The v0.1.0 NSIS installer is an unsigned local release build, so Windows SmartScreen may ask for confirmation on first run—verify the SHA-256 checksum first, then click More info and Run anyway. On launch, the single-file Python sidecar takes roughly 5–6 seconds to unpack and verify before Connected appears.',
-  },
-  {
-    id: 'os-support',
-    question: 'Which operating systems are supported?',
-    answer:
-      'KRYTH v0.1.0 ships for 64-bit Windows 10 and Windows 11 (x64) with Microsoft Edge WebView2. macOS and Linux installers are not included in this release.',
+      'v0.1.0 ships as an unsigned current-user NSIS build. Verify the SHA-256 checksum via Get-FileHash first, then choose More info and Run anyway.',
   },
 ];
 
@@ -59,59 +40,44 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-b border-[rgba(13,17,24,0.08)] bg-white px-6 py-28 sm:px-8 sm:py-36 lg:px-12"
+      className="border-t border-[#E5E6EB] bg-white px-[4.4rem] py-[8.8rem] text-[#0B0B0F] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
     >
-      <div className="mx-auto max-w-3xl space-y-12">
-        <SectionHeading
-          align="center"
-          label="Questions and answers"
-          title="Frequently asked questions"
-          description="Details on permissions, Shadow-Git rewind, local privacy, and installing KRYTH on Windows."
-        />
+      <div className="mx-auto grid max-w-[136rem] grid-cols-1 gap-[4rem] min-[901px]:grid-cols-[1fr_1.6fr]">
+        <div>
+          <h2 className="font-editorial text-[4.8rem] leading-[0.98] text-[#0B0B0F] max-[560px]:text-[3.8rem]">
+            Frequently asked
+            <br />
+            questions
+          </h2>
+          <p className="mt-[1.4rem] max-w-[36rem] text-[1.55rem] leading-[1.45] text-[#4B5563]">
+            Permissions, Shadow-Git checkpoints, local privacy, and Windows installer verification.
+          </p>
+        </div>
 
-        <div className="divide-y divide-[rgba(13,17,24,0.08)] border-y border-[rgba(13,17,24,0.08)]">
+        <div className="divide-y divide-[#E5E6EB] border-y border-[#E5E6EB]">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
-            const btnId = `faq-trigger-${item.id}`;
-            const panelId = `faq-panel-${item.id}`;
             return (
               <div key={item.id}>
                 <h3>
                   <button
-                    id={btnId}
                     type="button"
                     aria-expanded={isOpen}
-                    aria-controls={panelId}
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
-                    className="flex min-h-16 w-full items-center justify-between gap-4 py-5 text-left transition-colors duration-150 hover:text-[#124ED8]"
+                    className="flex w-full items-center justify-between gap-[2rem] py-[2rem] text-left transition-colors hover:text-[#1B48E8]"
                   >
-                    <span className="flex items-baseline gap-4">
-                      <span className="font-mono text-xs tabular-nums text-[#5D677A]">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span className="font-display text-base font-medium text-[#0D1118] sm:text-lg">
-                        {item.question}
-                      </span>
-                    </span>
+                    <span className="text-[1.75rem] font-medium text-[#0B0B0F]">{item.question}</span>
                     <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-[transform,background-color,border-color,color] duration-150 ${
-                        isOpen
-                          ? 'rotate-180 border-[#C7D8FF] bg-[#EEF3FF] text-[#124ED8]'
-                          : 'border-[rgba(13,17,24,0.1)] bg-[#F4F6FA] text-[#5D677A]'
+                      className={`flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-full border border-[#D4D6DC] transition-transform duration-150 ${
+                        isOpen ? 'rotate-180 bg-[#0B0B0F] text-white' : 'bg-[#F7F8FA] text-[#0B0B0F]'
                       }`}
                     >
-                      <ChevronDown className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                      <ChevronDown className="h-[1.5rem] w-[1.5rem]" aria-hidden="true" />
                     </span>
                   </button>
                 </h3>
-                <div
-                  id={panelId}
-                  role="region"
-                  aria-labelledby={btnId}
-                  hidden={!isOpen}
-                  className="pb-6 pl-8 pr-10"
-                >
-                  <p className="text-sm leading-relaxed text-[#464F60] sm:text-base">{item.answer}</p>
+                <div hidden={!isOpen} className="pb-[2rem] pr-[4rem]">
+                  <p className="text-[1.45rem] leading-[1.5] text-[#4B5563]">{item.answer}</p>
                 </div>
               </div>
             );

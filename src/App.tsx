@@ -1,27 +1,21 @@
-import { BrowserSection } from './components/BrowserSection';
-import { ControlAndStackSection } from './components/ControlAndStackSection';
 import { DownloadSection } from './components/DownloadSection';
 import { FaqSection } from './components/FaqSection';
 import { FooterSection } from './components/FooterSection';
 import { HeroSection } from './components/HeroSection';
-import { Navbar } from './components/Navbar';
-import { WorkbenchSection } from './components/WorkbenchSection';
+import { UseCasesSection } from './components/UseCasesSection';
 
 export function App() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F4F6FA] text-[#0D1118]">
+    <div className="min-h-screen bg-white text-[#0B0B0F]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#165DFF] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white"
       >
         Skip to main content
       </a>
-      <Navbar />
-      <main id="main-content" className="flex-1">
+      <main id="main-content">
         <HeroSection />
-        <WorkbenchSection />
-        <BrowserSection />
-        <ControlAndStackSection />
+        <UseCasesSection />
         <DownloadSection />
         <FaqSection />
       </main>
