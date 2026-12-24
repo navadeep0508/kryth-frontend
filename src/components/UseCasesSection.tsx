@@ -450,15 +450,15 @@ export function UseCasesSection() {
               className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18 max-[760px]:hidden"
             />
 
-            {/* 3-Step Flow: horizontal on wide viewports, stacked vertically on narrow/mobile */}
-            <div className="relative z-20 mt-[1rem] flex flex-col items-stretch gap-0 min-[761px]:-ml-[3.5rem] min-[761px]:flex-row min-[761px]:items-center">
+            {/* 3-Step Flow: horizontal scrollable */}
+            <div className="relative z-20 mt-[1rem] flex flex-row items-start gap-x-[2.5rem] overflow-x-auto pb-[1rem] px-[3.5rem]">
               <div
                 onMouseEnter={() => setHoveredStep(0)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
-                  transform: hoveredStep === 0 ? 'translateY(-0.4rem)' : 'translateY(0)',
+                  transform: hoveredStep === 0 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[22rem] ${
+                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[22rem] ${
                   hoveredStep === 0
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -482,7 +482,7 @@ export function UseCasesSection() {
               {/* Connector 1: vertical on mobile, horizontal on desktop */}
               <div
                 aria-hidden="true"
-                className="relative mx-auto h-[2.2rem] w-[2px] shrink-0 bg-white/30 min-[761px]:mx-0 min-[761px]:h-[2px] min-[761px]:w-[4.2rem]"
+                className="relative mx-auto h-[2px] w-[4.2rem] shrink-0 bg-white/30 self-center mt-[1rem]"
               >
                 <span
                   className={`absolute inset-0 bg-white transition-opacity duration-300 ${
@@ -497,9 +497,9 @@ export function UseCasesSection() {
                 onMouseEnter={() => setHoveredStep(1)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
-                  transform: hoveredStep === 1 ? 'translateY(-0.4rem)' : 'translateY(0)',
+                  transform: hoveredStep === 1 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[24rem] ${
+                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[24rem] ${
                   hoveredStep === 1
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -523,7 +523,7 @@ export function UseCasesSection() {
               {/* Connector 2: vertical on mobile, horizontal on desktop */}
               <div
                 aria-hidden="true"
-                className="relative mx-auto h-[2.2rem] w-[2px] shrink-0 bg-white/30 min-[761px]:mx-0 min-[761px]:h-[2px] min-[761px]:w-[4.2rem]"
+                className="relative mx-auto h-[2px] w-[4.2rem] shrink-0 bg-white/30 self-center mt-[1rem]"
               >
                 <span
                   className={`absolute inset-0 bg-white transition-opacity duration-300 ${
@@ -538,9 +538,9 @@ export function UseCasesSection() {
                 onMouseEnter={() => setHoveredStep(2)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
-                  transform: hoveredStep === 2 ? 'translateY(-0.4rem)' : 'translateY(0)',
+                  transform: hoveredStep === 2 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[25rem] ${
+                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[25rem] ${
                   hoveredStep === 2
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'

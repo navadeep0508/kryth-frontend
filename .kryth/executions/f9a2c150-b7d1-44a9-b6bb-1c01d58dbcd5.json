@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "task_id": "f9a2c150-b7d1-44a9-b6bb-1c01d58dbcd5",
+  "objective": "open browser sech for kryth",
+  "status": "completed_verified",
+  "phase": "FINALIZE",
+  "plan": [],
+  "tool_calls": [
+    {
+      "call_id": "call-d75ca2d6-c980-4759-a710-70866b42ffb1",
+      "name": "browser",
+      "arguments": {
+        "action": "navigate",
+        "url": "https://duckduckgo.com/?q=kryth"
+      },
+      "started_at": "2026-12-24T23:03:23.844663+00:00",
+      "finished_at": "2026-12-24T23:03:29.766397+00:00",
+      "duration_ms": 5920.17,
+      "success": true,
+      "action_executed": true,
+      "state_changed": null,
+      "expected_state_verified": false,
+      "user_objective_completed": false,
+      "execution_status": "ACTION_EXECUTED",
+      "error": null,
+      "verification": {},
+      "output_chars": 81,
+      "output_sha256": "2111a2459ce83e68155ee142557861c63b24246bfb07eab17d570fc62fdb3e1a",
+      "output_reference": null,
+      "recovery_action": null,
+      "browser_outcome": "acknowledged",
+      "transport_outcome": null,
+      "timeout_source": null,
+      "retry_count": 0
+    },
+    {
+      "call_id": "call-ac2c87db-dfe5-46b0-8d6c-21f24a4d5ddb",
+      "name": "browser",
+      "arguments": {
+        "action": "snapshot"
+      },
+      "started_at": "2026-12-24T23:03:31.977026+00:00",
+      "finished_at": "2026-12-24T23:03:32.007566+00:00",
+      "duration_ms": 28.71,
+      "success": true,
+      "action_executed": true,
+      "state_changed": null,
+      "expected_state_verified": false,
+      "user_objective_completed": false,
+      "execution_status": "ACTION_EXECUTED",
+      "error": null,
+      "verification": {},
+      "output_chars": 5075,
+      "output_sha256": "c8a40797ff72502429b8f5b45d7035af28557cf658f62caef687b4c73028cd30",
+      "output_reference": null,
+      "recovery_action": null,
+      "browser_outcome": "acknowledged",
+      "transport_outcome": null,
+      "timeout_source": null,
+      "retry_count": 0
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-24T23:02:46.255760+00:00",
+      "type": "started"
+    },
+    {
+      "at": "2026-12-24T23:02:46.262520+00:00",
+      "type": "phase",
+      "phase": "UNDERSTAND"
+    },
+    {
+      "at": "2026-12-24T23:02:46.279083+00:00",
+      "type": "phase",
+      "phase": "PLAN"
+    },
+    {
+      "at": "2026-12-24T23:02:46.410141+00:00",
+      "type": "context_budget",
+      "status": "admitted",
+      "estimated_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:23.574216+00:00",
+      "type": "usage",
+      "total_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:23.842919+00:00",
+      "type": "phase",
+      "phase": "EXECUTE"
+    },
+    {
+      "at": "2026-12-24T23:03:23.844681+00:00",
+      "type": "tool_started",
+      "call_id": "call-d75ca2d6-c980-4759-a710-70866b42ffb1",
+      "name": "browser"
+    },
+    {
+      "at": "2026-12-24T23:03:29.766526+00:00",
+      "type": "tool_completed",
+      "call_id": "call-d75ca2d6-c980-4759-a710-70866b42ffb1",
+      "success": true
+    },
+    {
+      "at": "2026-12-24T23:03:29.768549+00:00",
+      "type": "phase",
+      "phase": "OBSERVE"
+    },
+    {
+      "at": "2026-12-24T23:03:29.779016+00:00",
+      "type": "phase",
+      "phase": "CONTINUE"
+    },
+    {
+      "at": "2026-12-24T23:03:29.780718+00:00",
+      "type": "phase",
+      "phase": "PLAN"
+    },
+    {
+      "at": "2026-12-24T23:03:29.895840+00:00",
+      "type": "context_budget",
+      "status": "admitted",
+      "estimated_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:31.973179+00:00",
+      "type": "usage",
+      "total_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:31.975331+00:00",
+      "type": "phase",
+      "phase": "EXECUTE"
+    },
+    {
+      "at": "2026-12-24T23:03:31.977041+00:00",
+      "type": "tool_started",
+      "call_id": "call-ac2c87db-dfe5-46b0-8d6c-21f24a4d5ddb",
+      "name": "browser"
+    },
+    {
+      "at": "2026-12-24T23:03:32.007697+00:00",
+      "type": "tool_completed",
+      "call_id": "call-ac2c87db-dfe5-46b0-8d6c-21f24a4d5ddb",
+      "success": true
+    },
+    {
+      "at": "2026-12-24T23:03:32.010210+00:00",
+      "type": "phase",
+      "phase": "OBSERVE"
+    },
+    {
+      "at": "2026-12-24T23:03:32.026168+00:00",
+      "type": "phase",
+      "phase": "CONTINUE"
+    },
+    {
+      "at": "2026-12-24T23:03:32.029364+00:00",
+      "type": "phase",
+      "phase": "PLAN"
+    },
+    {
+      "at": "2026-12-24T23:03:32.166552+00:00",
+      "type": "context_budget",
+      "status": "admitted",
+      "estimated_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:36.191237+00:00",
+      "type": "usage",
+      "total_tokens": "[redacted]"
+    },
+    {
+      "at": "2026-12-24T23:03:37.036082+00:00",
+      "type": "finalized",
+      "status": "completed_verified"
+    }
+  ],
+  "retry_history": [],
+  "recovery_decisions": [],
+  "verification_evidence": [],
+  "context_budget_stats": {
+    "requests": 3,
+    "rejected": 0,
+    "estimated_input_tokens_total": 68484,
+    "estimated_input_tokens_max": 24291,
+    "last": {
+      "estimated_input_tokens": "[redacted]",
+      "serialized_bytes": 91955,
+      "estimator": "tiktoken:cl100k_base",
+      "context_window": 256000,
+      "input_budget": 247808,
+      "reserved_output_tokens": "[redacted]",
+      "status": "admitted"
+    }
+  },
+  "token_usage": {
+    "prompt_tokens": 73178,
+    "completion_tokens": 467,
+    "total_tokens": 73645
+  },
+  "performance": {
+    "llm_calls": 3,
+    "llm_latency_ms": 43310.17,
+    "browser_tool_ms": 5948.88,
+    "planning_ms": 0.0,
+    "verification_ms": 0.0,
+    "actions_planned": 2,
+    "actions_executed": 2,
+    "actions_skipped": 0,
+    "replanning_count": 0,
+    "routing_decision": null,
+    "routing_reason": null,
+    "plan_selected": false,
+    "observation_calls": 0,
+    "planning_calls": 0,
+    "schema_validation_failures": 0,
+    "browser_failures": 0,
+    "permission_errors": 0,
+    "final_verification_status": "completed_verified"
+  },
+  "started_at": "2026-12-24T23:02:46.255822+00:00",
+  "user_objective_completed": true,
+  "response_chars": 292,
+  "task_checkpoint": {
+    "task_id": "4a5a15ac-b8b7-4072-a49a-ceb83cc58b34",
+    "description": "open browser sech for kryth",
+    "status": "completed",
+    "current_phase": "repository_inspection",
+    "steps": [],
+    "completed_steps": [],
+    "pending_steps": [],
+    "failed_steps": [],
+    "last_verified_state": null,
+    "recovery_information": "Completed."
+  },
+  "recovery_information": null,
+  "finished_at": "2026-12-24T23:03:37.036037+00:00",
+  "duration_seconds": 50.78
+}
