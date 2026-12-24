@@ -153,12 +153,46 @@
   background-size: 4rem 4rem;
 }
 
+/* Open-sky cloud drift (lightweight GPU transform only) */
+@keyframes fm-cloud-a {
+  0% {
+    transform: translate3d(-4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(5%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0);
+  }
+}
+
+@keyframes fm-cloud-b {
+  0% {
+    transform: translate3d(4%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-5%, 0, 0);
+  }
+  100% {
+    transform: translate3d(4%, 0, 0);
+  }
+}
+
+.fm-cloud-a {
+  animation: fm-cloud-a 52s ease-in-out infinite;
+}
+
+.fm-cloud-b {
+  animation: fm-cloud-b 68s ease-in-out infinite;
+}
+
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   .fm-rise,
   .fm-dash-rise,
-  .fm-march,
-  .fm-marquee-track {
+  .fm-marquee-track,
+  .fm-cloud-a,
+  .fm-cloud-b {
     animation: none !important;
   }
   html {

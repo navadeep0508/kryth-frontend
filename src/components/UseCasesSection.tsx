@@ -1,92 +1,122 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { FileText, Layers, MoreVertical, RotateCcw, ShieldCheck } from 'lucide-react';
+import { Check, FileText, Globe, Layers, MoreVertical, RotateCcw, ShieldCheck } from 'lucide-react';
 
-const CARD_HILL_URL =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011352_4b303e86-b02b-4b54-b032-b156a30b93df.png&w=1600&q=88';
+type AuditFilter = 'all' | 'safety' | 'tasks';
 
-const CARD_GRASS_CLOSEUP_URL =
-  'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011418_dc4d707b-fbde-44d3-8e67-c8d60191cc44.png&w=1800&q=88';
-
-type TelemetryFilter = 'all' | 'safety' | 'tasks';
-
-const TELEMETRY_MODES: Record<
-  TelemetryFilter,
+const AUDIT_LOGS: Record<
+  AuditFilter,
   {
     label: string;
-    metricName: string;
-    accentColor: string;
-    lineStroke: string;
-    unit: string;
-    minVal: number;
-    maxVal: number;
-    restVal: number;
-    minPct: number;
-    maxPct: number;
-    restPct: number;
+    summary: string;
+    entries: Array<{ id: string; title: string; detail: string; status: string; badge: string }>;
   }
 > = {
   all: {
     label: 'All Activity',
-    metricName: 'Safety & Progress Check',
-    accentColor: '#4ADE80',
-    lineStroke: '#FFFFFF',
-    unit: 'checks',
-    minVal: 38,
-    maxVal: 260,
-    restVal: 124,
-    minPct: 4,
-    maxPct: 27,
-    restPct: 18,
+    summary: 'Backup created · 4 files checked · Ready to undo',
+    entries: [
+      {
+        id: 'a1',
+        title: 'Backup created',
+        detail: 'Saved automatic restore point before edits',
+        status: 'Protected',
+        badge: '#4ADE80',
+      },
+      {
+        id: 'a2',
+        title: '4 files checked',
+        detail: 'Stayed strictly inside your selected folder',
+        status: 'Verified',
+        badge: '#60A5FA',
+      },
+      {
+        id: 'a3',
+        title: 'Side browser check',
+        detail: 'Preview page checked without moving your mouse',
+        status: 'Done',
+        badge: '#4ADE80',
+      },
+      {
+        id: 'a4',
+        title: 'Ready to undo',
+        detail: 'One-click rewind available anytime',
+        status: 'Ready',
+        badge: '#FBBF24',
+      },
+    ],
   },
   safety: {
     label: 'Backup & Safety',
-    metricName: 'Automatic Backup Points Saved',
-    accentColor: '#60A5FA',
-    lineStroke: '#93C5FD',
-    unit: 'backups',
-    minVal: 24,
-    maxVal: 190,
-    restVal: 96,
-    minPct: 6,
-    maxPct: 32,
-    restPct: 22,
+    summary: 'Zero tracking · Keys locked in Windows · Undo ready',
+    entries: [
+      {
+        id: 's1',
+        title: 'Restore point #12',
+        detail: 'Snapshot saved before updating homepage copy',
+        status: 'Saved',
+        badge: '#4ADE80',
+      },
+      {
+        id: 's2',
+        title: 'Folder privacy lock',
+        detail: 'Blocked access outside chosen workspace folder',
+        status: 'Active',
+        badge: '#60A5FA',
+      },
+      {
+        id: 's3',
+        title: 'API key vault',
+        detail: 'Credentials stored safely in Windows Credential Manager',
+        status: 'Encrypted',
+        badge: '#4ADE80',
+      },
+      {
+        id: 's4',
+        title: 'Telemetry status',
+        detail: 'Zero background tracking or analytics sent',
+        status: 'Private',
+        badge: '#60A5FA',
+      },
+    ],
   },
   tasks: {
     label: 'Steps Done',
-    metricName: 'Completed Everyday Tasks',
-    accentColor: '#FBBF24',
-    lineStroke: '#FDE68A',
-    unit: 'tasks',
-    minVal: 18,
-    maxVal: 160,
-    restVal: 82,
-    minPct: 5,
-    maxPct: 24,
-    restPct: 15,
+    summary: '3 of 3 requested steps verified locally',
+    entries: [
+      {
+        id: 't1',
+        title: 'Updated headline copy',
+        detail: 'Applied edit with before-and-after preview',
+        status: 'Saved',
+        badge: '#4ADE80',
+      },
+      {
+        id: 't2',
+        title: 'Checked layout spacing',
+        detail: 'Verified desktop and mobile views in side browser',
+        status: 'Passed',
+        badge: '#4ADE80',
+      },
+      {
+        id: 't3',
+        title: 'Verified safety checksum',
+        detail: 'Confirmed clean build with zero errors',
+        status: 'Done',
+        badge: '#60A5FA',
+      },
+      {
+        id: 't4',
+        title: 'Session idle',
+        detail: 'Waiting for your next instruction',
+        status: 'Ready',
+        badge: '#FBBF24',
+      },
+    ],
   },
 };
 
-function evalCurveY(t: number): number {
-  const clampT = Math.max(0, Math.min(1, t));
-  return 186 - clampT * 144 - Math.sin(clampT * Math.PI * 1.65) * 18;
-}
-
-function buildSplinePaths() {
-  const pts: string[] = [];
-  const N = 48;
-  for (let i = 0; i <= N; i++) {
-    const t = i / N;
-    pts.push(`${(t * 600).toFixed(1)},${evalCurveY(t).toFixed(1)}`);
-  }
-  const linePath = `M ${pts.join(' L ')}`;
-  const areaPath = `${linePath} L 600,220 L 0,220 Z`;
-  return { linePath, areaPath };
-}
-
-const { linePath: CURVE_LINE_PATH, areaPath: CURVE_AREA_PATH } = buildSplinePaths();
-
 export function UseCasesSection() {
-  // === CARD 1: SAFE FILE EDITS & UNDO PHYSICS TOY ===
+  // === CARD 1: SAFE FILE EDITS & ONE-CLICK UNDO PHYSICS TOY ===
   const card1Ref = useRef<HTMLDivElement>(null);
   const [discPositions, setDiscPositions] = useState({
     ax: 13.5,
@@ -113,7 +143,6 @@ export function UseCasesSection() {
     cursorRemX: 18,
     cursorRemY: 14,
   });
-  const [card1Parallax, setCard1Parallax] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -196,10 +225,6 @@ export function UseCasesSection() {
   const handleCard1PointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const rect = card1Ref.current?.getBoundingClientRect();
     if (!rect) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    setCard1Parallax({ x: (0.5 - nx) * 3.2, y: (0.5 - ny) * 1.4 });
-
     const rx = toRem(e.clientX - rect.left);
     const ry = toRem(e.clientY - rect.top);
     const p = physRef.current;
@@ -223,16 +248,14 @@ export function UseCasesSection() {
   const handleCard1PointerLeave = () => {
     physRef.current.cursorActive = false;
     physRef.current.grabbed = null;
-    setCard1Parallax({ x: 0, y: 0 });
   };
 
   // === CARD 2: BUILT-IN SIDE BROWSER & APPROVAL FLOW ===
   const card2Ref = useRef<HTMLDivElement>(null);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [idlePulseStep, setIdlePulseStep] = useState(0);
-  const [card2Parallax, setCard2Parallax] = useState({ x: 0, y: 0 });
-  const [followerPos, setFollowerPos] = useState({ x: 46, y: 37 });
-  const followerTargetRef = useRef({ x: 46, y: 37, inside: false });
+  const [followerPos, setFollowerPos] = useState({ x: 46, y: 40 });
+  const followerTargetRef = useRef({ x: 46, y: 40, inside: false });
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -244,7 +267,7 @@ export function UseCasesSection() {
   useEffect(() => {
     let rafId = 0;
     let cx = 46;
-    let cy = 37;
+    let cy = 40;
     const loop = () => {
       const tgt = followerTargetRef.current;
       cx += (tgt.x - cx) * 0.1;
@@ -261,58 +284,24 @@ export function UseCasesSection() {
     if (!rect) return;
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
-    setCard2Parallax({ x: (0.5 - nx) * 3.2, y: (0.5 - ny) * 1.4 });
     followerTargetRef.current = {
       x: Math.max(12, Math.min(82, nx * 100)),
-      y: Math.max(16, Math.min(41, ny * 100)),
+      y: Math.max(18, Math.min(44, ny * 100)),
       inside: true,
     };
   };
 
   const handleCard2PointerLeave = () => {
     setHoveredStep(null);
-    setCard2Parallax({ x: 0, y: 0 });
-    followerTargetRef.current = { x: 46, y: 37, inside: false };
+    followerTargetRef.current = { x: 46, y: 40, inside: false };
   };
 
   const badgeText =
     hoveredStep === 0 ? 'reading page' : hoveredStep === 2 ? 'safe & approved' : 'ready to save';
 
-  // === CARD 3: CLEAR VISIBILITY & ACTIVITY CHART ===
-  const card3Ref = useRef<HTMLDivElement>(null);
-  const [telemetryMode, setTelemetryMode] = useState<TelemetryFilter>('all');
-  const [curveT, setCurveT] = useState(0.56);
-  const [card3Hovering, setCard3Hovering] = useState(false);
-  const [card3Parallax, setCard3Parallax] = useState({ x: 0, y: 0 });
-
-  const handleCard3PointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = card3Ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    setCard3Parallax({ x: (0.5 - nx) * 3.2, y: (0.5 - ny) * 1.4 });
-    const localT = Math.max(0.04, Math.min(0.96, (nx - 0.34) / 0.62));
-    if (nx >= 0.3) {
-      setCard3Hovering(true);
-      setCurveT(localT);
-    }
-  };
-
-  const handleCard3PointerLeave = () => {
-    setCard3Hovering(false);
-    setCurveT(0.56);
-    setCard3Parallax({ x: 0, y: 0 });
-  };
-
-  const activeTelemetry = TELEMETRY_MODES[telemetryMode];
-  const dotX = curveT * 600;
-  const dotY = evalCurveY(curveT);
-  const metricCount = card3Hovering
-    ? Math.round(activeTelemetry.minVal + curveT * (activeTelemetry.maxVal - activeTelemetry.minVal))
-    : activeTelemetry.restVal;
-  const convPct = card3Hovering
-    ? Math.round(activeTelemetry.minPct + curveT * (activeTelemetry.maxPct - activeTelemetry.minPct))
-    : activeTelemetry.restPct;
+  // === CARD 3: LOCAL AUDIT LOG PREVIEW ===
+  const [auditFilter, setAuditFilter] = useState<AuditFilter>('all');
+  const activeAudit = AUDIT_LOGS[auditFilter];
 
   const rodDx = discPositions.bx - discPositions.ax;
   const rodDy = discPositions.by - discPositions.ay;
@@ -354,9 +343,9 @@ export function UseCasesSection() {
             style={{
               background: 'linear-gradient(180deg, #0D2E8C 0%, #103299 75%, #12319E 100%)',
             }}
-            className="fm-card-dots relative h-[44.6rem] overflow-hidden p-[3.2rem] text-white select-none"
+            className="fm-card-dots relative flex h-[44.6rem] flex-col justify-between overflow-hidden p-[3.2rem] text-white select-none"
           >
-            <div className="relative z-20 inline-flex items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1.1rem] py-[0.35rem] text-[1.08rem] font-medium text-white/95">
+            <div className="relative z-20 inline-flex w-fit items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1.1rem] py-[0.35rem] text-[1.08rem] font-medium text-white/95">
               <span className="h-[0.55rem] w-[0.55rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
               <span>Automatic backup before edits</span>
             </div>
@@ -440,30 +429,10 @@ export function UseCasesSection() {
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
                 Safe Edits &amp; Instant Undo
               </h3>
-              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/82">
+              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/85">
                 Update files with automatic backups saved before every edit—rewind anytime in one click.
               </p>
             </div>
-
-            <div
-              aria-hidden="true"
-              style={{ transform: `translate3d(${card1Parallax.x}rem, ${card1Parallax.y}rem, 0)` }}
-              className="pointer-events-none absolute inset-x-[-2rem] bottom-[-1rem] z-10 h-[15rem]"
-            >
-              <img
-                src={CARD_HILL_URL}
-                alt=""
-                className="h-full w-full object-cover object-top"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 48%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 48%)',
-                }}
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[5.5rem] bg-gradient-to-t from-[#12319E] to-transparent"
-            />
           </div>
 
           {/* CARD 2: BUILT-IN SIDE BROWSER & APPROVAL FLOW */}
@@ -474,21 +443,22 @@ export function UseCasesSection() {
             style={{
               background: 'linear-gradient(180deg, #165DFF 0%, #1143BA 62%, #12319E 100%)',
             }}
-            className="fm-card-dots relative h-[44.6rem] overflow-hidden p-[3.2rem] text-white select-none"
+            className="fm-card-dots relative flex min-h-[44.6rem] flex-col justify-between overflow-hidden p-[3.2rem] text-white select-none"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18"
+              className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18 max-[760px]:hidden"
             />
 
-            <div className="relative z-20 -ml-[3.5rem] mt-[1rem] flex items-center gap-0 overflow-visible max-[560px]:-ml-[1.2rem]">
+            {/* 3-Step Flow: horizontal on wide viewports, stacked vertically on narrow/mobile */}
+            <div className="relative z-20 mt-[1rem] flex flex-col items-stretch gap-0 min-[761px]:-ml-[3.5rem] min-[761px]:flex-row min-[761px]:items-center">
               <div
                 onMouseEnter={() => setHoveredStep(0)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
                   transform: hoveredStep === 0 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[22rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:w-[16rem] ${
+                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[22rem] ${
                   hoveredStep === 0
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -509,9 +479,13 @@ export function UseCasesSection() {
                 </div>
               </div>
 
-              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
+              {/* Connector 1: vertical on mobile, horizontal on desktop */}
+              <div
+                aria-hidden="true"
+                className="relative mx-auto h-[2.2rem] w-[2px] shrink-0 bg-white/30 min-[761px]:mx-0 min-[761px]:h-[2px] min-[761px]:w-[4.2rem]"
+              >
                 <span
-                  className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
+                  className={`absolute inset-0 bg-white transition-opacity duration-300 ${
                     hoveredStep === 1 || (hoveredStep === null && idlePulseStep === 0)
                       ? 'opacity-95'
                       : 'opacity-0'
@@ -525,7 +499,7 @@ export function UseCasesSection() {
                 style={{
                   transform: hoveredStep === 1 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[24rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:w-[18.5rem] ${
+                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[24rem] ${
                   hoveredStep === 1
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -546,9 +520,13 @@ export function UseCasesSection() {
                 </div>
               </div>
 
-              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
+              {/* Connector 2: vertical on mobile, horizontal on desktop */}
+              <div
+                aria-hidden="true"
+                className="relative mx-auto h-[2.2rem] w-[2px] shrink-0 bg-white/30 min-[761px]:mx-0 min-[761px]:h-[2px] min-[761px]:w-[4.2rem]"
+              >
                 <span
-                  className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
+                  className={`absolute inset-0 bg-white transition-opacity duration-300 ${
                     hoveredStep === 2 || (hoveredStep === null && idlePulseStep === 1)
                       ? 'opacity-95'
                       : 'opacity-0'
@@ -562,7 +540,7 @@ export function UseCasesSection() {
                 style={{
                   transform: hoveredStep === 2 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[25rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:hidden ${
+                className={`w-full shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 min-[761px]:w-[25rem] ${
                   hoveredStep === 2
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -600,7 +578,7 @@ export function UseCasesSection() {
                 left: `${followerPos.x}%`,
                 top: `${followerPos.y}%`,
               }}
-              className="pointer-events-none absolute z-30 flex -translate-x-1 -translate-y-1 items-start gap-[0.5rem]"
+              className="pointer-events-none absolute z-30 hidden -translate-x-1 -translate-y-1 items-start gap-[0.5rem] min-[761px]:flex"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#0B0B0F" stroke="#FFFFFF" strokeWidth="1.5" />
@@ -613,176 +591,106 @@ export function UseCasesSection() {
               </div>
             </div>
 
-            <div className="relative z-20 mx-auto mt-[9.6rem] max-w-[52rem] text-center max-[560px]:mt-[10.4rem]">
+            <div className="relative z-20 mx-auto mt-[3.2rem] max-w-[52rem] text-center min-[761px]:mt-[6rem]">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
                 Built-in Side Browser
               </h3>
-              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/86">
+              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/88">
                 KRYTH browses websites inside its own side window without stealing your mouse or personal browser tabs.
               </p>
             </div>
-
-            <div
-              aria-hidden="true"
-              style={{ transform: `translate3d(${card2Parallax.x}rem, ${card2Parallax.y}rem, 0)` }}
-              className="pointer-events-none absolute inset-x-[-2rem] bottom-[-1rem] z-10 h-[15rem]"
-            >
-              <img
-                src={CARD_HILL_URL}
-                alt=""
-                className="h-full w-full object-cover object-top"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 48%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 48%)',
-                }}
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[5.5rem] bg-gradient-to-t from-[#12319E] to-transparent"
-            />
           </div>
 
-          {/* CARD 3 (FULL WIDTH ROW 2): FULL VISIBILITY & PRIVACY */}
+          {/* CARD 3 (FULL WIDTH ROW 2): LOCAL AUDIT LOG PREVIEW */}
           <div
-            ref={card3Ref}
-            onPointerMove={handleCard3PointerMove}
-            onPointerLeave={handleCard3PointerLeave}
             style={{
               background: 'linear-gradient(135deg, #091B52 0%, #0D297A 58%, #102D8A 100%)',
             }}
-            className="fm-card-dots relative flex h-[44.6rem] flex-col justify-between overflow-hidden p-[4rem] text-white select-none min-[901px]:col-span-2 min-[901px]:flex-row min-[901px]:items-end max-[900px]:h-auto max-[900px]:min-h-[46rem]"
+            className="fm-card-dots relative flex flex-col justify-between gap-[3rem] overflow-hidden p-[4rem] text-white select-none min-[901px]:col-span-2 min-[901px]:flex-row min-[901px]:items-center max-[900px]:p-[3rem]"
           >
-            <svg
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              viewBox="0 0 1300 446"
-              fill="none"
-            >
-              <circle cx="960" cy="240" r="240" stroke="rgba(255,255,255,0.16)" />
-              <rect x="40" y="36" width="320" height="180" stroke="rgba(255,255,255,0.12)" />
-            </svg>
-
-            <div className="relative z-20 max-w-[38rem] self-end">
-              <div className="mb-[1.2rem] inline-flex items-center gap-[0.55rem] rounded-full border border-white/20 bg-white/10 px-[1.1rem] py-[0.35rem] text-[1.05rem] font-medium text-white/95">
-                <span>Runs on your PC · Zero tracking</span>
+            {/* Left Copy & Compact Live Status Badge */}
+            <div className="relative z-20 flex max-w-[40rem] flex-col justify-between gap-[2rem]">
+              <div className="inline-flex w-fit items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1.2rem] py-[0.45rem] text-[1.12rem] font-medium text-white">
+                <span className="h-[0.65rem] w-[0.65rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
+                <span>Local Session · Active</span>
               </div>
-              <h3 className="text-[2.6rem] font-medium tracking-[-0.02em] text-white">
-                Complete Clarity &amp; Control
-              </h3>
-              <p className="mt-[0.9rem] text-[1.7rem] leading-[1.35] text-white/84">
-                See every file changed, every website visited, and every safety check pass right in front of you.
-              </p>
+
+              <div>
+                <h3 className="text-[2.7rem] font-medium tracking-[-0.02em] text-white">
+                  Complete Clarity &amp; Control
+                </h3>
+                <p className="mt-[0.9rem] text-[1.7rem] leading-[1.38] text-white/85">
+                  See every file changed, every website visited, and every safety check pass right in front of you.
+                </p>
+              </div>
             </div>
 
-            <div className="relative z-20 mt-[2rem] w-full border border-white/18 bg-[#081640]/80 p-[2.4rem] backdrop-blur-xs min-[901px]:mt-0 min-[901px]:w-[60%] min-[901px]:self-start">
-              <div className="flex flex-wrap items-start justify-between gap-[1.2rem]">
+            {/* Right Scannable Local Audit Log Preview */}
+            <div className="relative z-20 w-full border border-white/18 bg-[#081640]/90 p-[2.2rem] min-[901px]:w-[60%]">
+              <div className="flex flex-wrap items-center justify-between gap-[1.2rem] border-b border-white/14 pb-[1.4rem]">
                 <div>
-                  <div className="text-[1.28rem] font-medium text-white/78">{activeTelemetry.metricName}</div>
-                  <div className="mt-[0.35rem] flex items-baseline gap-[1rem]">
-                    <span
-                      style={{ color: activeTelemetry.accentColor }}
-                      className="font-mono text-[3.4rem] font-medium tabular-nums transition-colors duration-200"
-                    >
-                      +{convPct}%
-                    </span>
-                    <span className="text-[1.4rem] text-white/88">Safety Confidence</span>
+                  <div className="text-[1.15rem] font-medium text-white/70">Local Activity Log</div>
+                  <div className="mt-[0.25rem] text-[1.42rem] font-medium text-white">
+                    {activeAudit.summary}
                   </div>
                 </div>
 
                 <div
                   role="group"
-                  aria-label="Filter safety metrics"
-                  className="inline-flex flex-wrap items-center gap-[0.4rem] rounded-full border border-white/20 bg-white/8 p-[0.3rem]"
+                  aria-label="Filter local activity log"
+                  className="inline-flex flex-wrap items-center gap-[0.35rem] rounded-full border border-white/20 bg-white/8 p-[0.28rem]"
                 >
-                  {(['all', 'safety', 'tasks'] as TelemetryFilter[]).map((mode) => {
-                    const selected = telemetryMode === mode;
-                    const cfg = TELEMETRY_MODES[mode];
+                  {(['all', 'safety', 'tasks'] as AuditFilter[]).map((mode) => {
+                    const selected = auditFilter === mode;
+                    const cfg = AUDIT_LOGS[mode];
                     return (
                       <button
                         key={mode}
                         type="button"
                         aria-pressed={selected}
-                        onClick={() => setTelemetryMode(mode)}
+                        onClick={() => setAuditFilter(mode)}
                         style={{
                           backgroundColor: selected ? '#FFFFFF' : 'transparent',
-                          color: selected ? '#111827' : 'rgba(255,255,255,0.8)',
+                          color: selected ? '#111827' : 'rgba(255,255,255,0.84)',
                         }}
-                        className="inline-flex items-center gap-[0.45rem] rounded-full px-[1rem] py-[0.35rem] text-[1.08rem] font-medium transition-colors"
+                        className="rounded-full px-[1rem] py-[0.35rem] text-[1.08rem] font-medium transition-colors"
                       >
-                        <span
-                          style={{ backgroundColor: cfg.accentColor }}
-                          className="h-[0.7rem] w-[0.7rem] rounded-full"
-                          aria-hidden="true"
-                        />
-                        <span>{cfg.label}</span>
+                        {cfg.label}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="relative mt-[1.4rem] h-[18.5rem] w-full">
-                <svg viewBox="0 0 600 220" preserveAspectRatio="none" className="h-full w-full overflow-visible">
-                  <defs>
-                    <linearGradient id="fm-curve-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={activeTelemetry.accentColor} stopOpacity="0.28" />
-                      <stop offset="100%" stopColor={activeTelemetry.accentColor} stopOpacity="0.0" />
-                    </linearGradient>
-                  </defs>
-
-                  <path d={CURVE_AREA_PATH} fill="url(#fm-curve-fill)" />
-                  <path d={CURVE_LINE_PATH} fill="none" stroke={activeTelemetry.lineStroke} strokeWidth="2.5" />
-
-                  <line
-                    x1={dotX}
-                    y1={dotY}
-                    x2={dotX}
-                    y2="220"
-                    stroke="rgba(255,255,255,0.55)"
-                    strokeWidth="1.5"
-                    strokeDasharray="4 4"
-                  />
-
-                  <circle cx={dotX} cy={dotY} r="13" fill="rgba(255,248,220,0.22)" />
-                  <circle cx={dotX} cy={dotY} r="5.5" fill={activeTelemetry.accentColor} stroke="#FFFFFF" strokeWidth="1.5" />
-                </svg>
-
-                <div
-                  style={{
-                    left: `${Math.min(78, Math.max(8, curveT * 100))}%`,
-                    top: `${(dotY / 220) * 100}%`,
-                  }}
-                  className="pointer-events-none absolute -translate-y-1/2 translate-x-[1.6rem] rounded-full bg-white px-[1.2rem] py-[0.45rem] font-mono text-[1.2rem] font-medium text-[#111827] shadow-lg"
-                >
-                  {metricCount} {activeTelemetry.unit}
-                </div>
+              <div className="mt-[1.2rem] divide-y divide-white/10">
+                {activeAudit.entries.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="flex items-center justify-between gap-[1.4rem] py-[1rem]"
+                  >
+                    <div className="flex min-w-0 items-center gap-[1rem]">
+                      <span className="flex h-[2.4rem] w-[2.4rem] shrink-0 items-center justify-center rounded-full bg-white/10 text-[#4ADE80]">
+                        {entry.id.startsWith('a3') ? (
+                          <Globe className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" />
+                        ) : (
+                          <Check className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate text-[1.32rem] font-medium text-white">{entry.title}</div>
+                        <div className="truncate text-[1.15rem] text-white/70">{entry.detail}</div>
+                      </div>
+                    </div>
+                    <span
+                      style={{ color: entry.badge }}
+                      className="shrink-0 rounded-full border border-white/15 bg-white/8 px-[0.95rem] py-[0.22rem] text-[1.05rem] font-medium"
+                    >
+                      {entry.status}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
-
-            <div
-              aria-hidden="true"
-              style={{ transform: `translate3d(${card3Parallax.x}rem, ${card3Parallax.y}rem, 0)` }}
-              className="pointer-events-none absolute inset-x-[-2.4rem] bottom-[-1rem] z-10 h-[18rem]"
-            >
-              <img
-                src={CARD_GRASS_CLOSEUP_URL}
-                alt=""
-                className="h-full w-full scale-[1.03] object-cover object-top"
-                style={{
-                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 52%)',
-                  WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 52%)',
-                }}
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[3rem] bg-gradient-to-l from-[#102D8A] to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[5.5rem] bg-gradient-to-t from-[#102D8A] to-transparent"
-            />
           </div>
         </div>
       </div>

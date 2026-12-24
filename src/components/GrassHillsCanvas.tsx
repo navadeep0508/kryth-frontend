@@ -330,7 +330,7 @@ export function GrassHillsCanvas({ cursorNormX, cursorNormY }: GrassHillsCanvasP
     <div
       aria-hidden="true"
       style={{ transform: `translate3d(${shiftX.toFixed(3)}rem, ${shiftY.toFixed(3)}rem, 0)` }}
-      className="pointer-events-none absolute inset-x-[-2rem] -bottom-[10.5rem] z-20 aspect-[21/9] max-[900px]:-bottom-[4rem] max-[900px]:min-h-[24rem]"
+      className="pointer-events-none absolute inset-x-[-2rem] -bottom-[10.5rem] z-10 aspect-[21/9] max-[900px]:-bottom-[4rem] max-[900px]:min-h-[24rem]"
     >
       {fallbackActive ? (
         <svg viewBox="0 0 1440 617" preserveAspectRatio="none" className="h-full w-full">

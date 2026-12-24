@@ -32,6 +32,12 @@ const FAQ_ITEMS = [
     answer:
       'Because v0.1.0 is an early release without a paid Microsoft signing certificate yet. After checking the safety code above if you wish, click “More info” and “Run anyway” to install cleanly for your Windows user account.',
   },
+  {
+    id: 'auto-updates',
+    question: 'How do I update KRYTH to a newer version?',
+    answer:
+      'KRYTH checks GitHub Releases automatically when you open the app. Whenever a new signed release is available, it downloads quietly in the background and prompts you to restart and install with one click.',
+  },
 ];
 
 export function FaqSection() {
@@ -53,23 +59,27 @@ export function FaqSection() {
             questions
           </h2>
           <p className="mt-[1.4rem] max-w-[36rem] text-[1.55rem] leading-[1.45] text-[#454D5F]">
-            Simple answers about safety, one-click backups, AI accounts, and installing on Windows.
+            Simple answers about safety, one-click backups, automatic updates, AI accounts, and installing on Windows.
           </p>
         </div>
 
         <div className="divide-y divide-[#E5E6EB] border-y border-[#E5E6EB]">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIndex === idx;
+            const panelId = `faq-panel-${item.id}`;
             return (
               <div key={item.id}>
                 <h3>
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    aria-controls={panelId}
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-[2rem] py-[2rem] text-left transition-colors hover:text-[#165DFF]"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-[2rem] py-[2rem] text-left transition-colors hover:text-[#165DFF] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#165DFF]"
                   >
-                    <span className="text-[1.75rem] font-medium text-[#111827]">{item.question}</span>
+                    <span className="text-[1.75rem] font-medium text-[#111827] group-hover:text-[#165DFF]">
+                      {item.question}
+                    </span>
                     <span
                       className={`flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-full border border-[#D0D4DC] transition-transform duration-150 ${
                         isOpen ? 'rotate-180 border-[#165DFF] bg-[#165DFF] text-white' : 'bg-[#F5F5F7] text-[#111827]'
@@ -79,7 +89,7 @@ export function FaqSection() {
                     </span>
                   </button>
                 </h3>
-                <div hidden={!isOpen} className="pb-[2rem] pr-[4rem]">
+                <div id={panelId} hidden={!isOpen} className="pb-[2rem] pr-[4rem]">
                   <p className="text-[1.48rem] leading-[1.55] text-[#454D5F]">{item.answer}</p>
                 </div>
               </div>

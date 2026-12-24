@@ -23,16 +23,6 @@ export function FooterSection({ onOpenDocs, onNavigateHome }: FooterSectionProps
 
         <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-[2.4rem] text-[1.25rem] font-medium">
           <a
-            href="#product"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigateHome('#product');
-            }}
-            className="text-white/90 hover:text-white"
-          >
-            Product
-          </a>
-          <a
             href="#use-cases"
             onClick={(e) => {
               e.preventDefault();
@@ -50,17 +40,7 @@ export function FooterSection({ onOpenDocs, onNavigateHome }: FooterSectionProps
             }}
             className="text-white/90 hover:text-white"
           >
-            User Guide
-          </a>
-          <a
-            href="#download"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigateHome('#download');
-            }}
-            className="text-white/90 hover:text-white"
-          >
-            Download
+            Docs
           </a>
           <a
             href="#faq"
@@ -79,6 +59,16 @@ export function FooterSection({ onOpenDocs, onNavigateHome }: FooterSectionProps
             className="text-white/90 hover:text-white"
           >
             GitHub
+          </a>
+          <a
+            href="#download"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigateHome('#download');
+            }}
+            className="text-white/90 hover:text-white"
+          >
+            Download
           </a>
         </nav>
       </div>

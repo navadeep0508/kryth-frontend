@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, CircleAlert, Copy, Download, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, CircleAlert, Copy, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import { RELEASE, SYSTEM_REQUIREMENTS } from '../data/releaseData';
 
 const USER_START_STEPS = [
@@ -75,28 +75,34 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
             style={{
               background: 'linear-gradient(160deg, #165DFF 0%, #0E3296 100%)',
             }}
-            className="flex flex-col justify-between gap-[2.4rem] p-[3.6rem] text-white"
+            className="flex min-w-0 flex-col justify-between gap-[2.4rem] p-[3.6rem] text-white max-[560px]:p-[2.4rem]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-[1.2rem]">
-              <div>
-                <div translate="no" className="font-mono text-[2.2rem] font-medium text-white">
+            <div className="flex flex-wrap items-start justify-between gap-[1.2rem]">
+              <div className="min-w-0">
+                <div translate="no" className="break-all font-mono text-[2.1rem] font-medium text-white max-[560px]:text-[1.7rem]">
                   {RELEASE.installer}
                 </div>
-                <div className="mt-[0.5rem] text-[1.35rem] text-white/82">
+                <div className="mt-[0.5rem] text-[1.35rem] text-white/85">
                   {RELEASE.size} · Installs for your account (no admin password needed)
                 </div>
               </div>
-              <span className="inline-flex items-center gap-[0.6rem] rounded-full border border-white/25 bg-white/12 px-[1.2rem] py-[0.45rem] font-mono text-[1.15rem] text-white">
-                <span className="h-[0.7rem] w-[0.7rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
-                <span>{RELEASE.versionTag}</span>
-              </span>
+              <div className="flex flex-col items-end gap-[0.6rem]">
+                <span className="inline-flex items-center gap-[0.6rem] rounded-full border border-white/25 bg-white/12 px-[1.2rem] py-[0.45rem] font-mono text-[1.15rem] text-white">
+                  <span className="h-[0.7rem] w-[0.7rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
+                  <span>{RELEASE.versionTag}</span>
+                </span>
+                <span className="inline-flex items-center gap-[0.45rem] text-[1.12rem] text-white/85">
+                  <RefreshCw className="h-[1.15rem] w-[1.15rem]" aria-hidden="true" />
+                  <span>Updates automatically via GitHub Releases</span>
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-[1.4rem]">
               <a
                 href={RELEASE.installerUrl}
                 download={RELEASE.installer}
-                className="inline-flex h-[4.4rem] items-center gap-[0.8rem] rounded-full bg-white px-[2.4rem] text-[1.35rem] font-medium text-[#111827] transition-colors hover:bg-white/92"
+                className="inline-flex h-[4.4rem] items-center gap-[0.8rem] rounded-full bg-white px-[2.4rem] text-[1.35rem] font-medium text-[#111827] shadow-sm transition-colors hover:bg-white/92"
               >
                 <Download className="h-[1.5rem] w-[1.5rem]" strokeWidth={1.75} aria-hidden="true" />
                 <span>Download Windows App (.exe)</span>
@@ -104,14 +110,14 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
               <a
                 href={RELEASE.checksumFileUrl}
                 download="SHA256SUMS.txt"
-                className="inline-flex h-[4.4rem] items-center gap-[0.6rem] rounded-full border border-white/35 bg-white/10 px-[2rem] text-[1.25rem] font-medium text-white transition-colors hover:bg-white/18"
+                className="inline-flex h-[4.4rem] items-center gap-[0.6rem] rounded-full border border-white/40 bg-transparent px-[2rem] text-[1.25rem] font-medium text-white transition-colors hover:bg-white/12"
               >
                 <span>Safety File (SHA256SUMS.txt)</span>
                 <ArrowUpRight className="h-[1.4rem] w-[1.4rem]" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="space-y-[1rem] border border-white/22 bg-[#0B1222]/90 p-[1.8rem]">
+            <div className="min-w-0 space-y-[1rem] overflow-hidden border border-white/22 bg-[#0B1222]/90 p-[1.8rem]">
               <div className="flex flex-wrap items-center justify-between gap-[1rem]">
                 <span className="inline-flex items-center gap-[0.6rem] text-[1.15rem] font-medium text-[#93C5FD]">
                   <ShieldCheck className="h-[1.4rem] w-[1.4rem]" aria-hidden="true" />
@@ -135,10 +141,12 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
                   )}
                 </button>
               </div>
-              <code translate="no" className="block break-all font-mono text-[1.22rem] text-white">
-                {RELEASE.sha256}
-              </code>
-              <div translate="no" className="font-mono text-[1.15rem] text-[#94A3B8]">
+              <div className="overflow-x-auto">
+                <code translate="no" className="block break-all font-mono text-[1.2rem] text-white">
+                  {RELEASE.sha256}
+                </code>
+              </div>
+              <div translate="no" className="overflow-x-auto whitespace-nowrap font-mono text-[1.15rem] text-[#94A3B8]">
                 Get-FileHash .\{RELEASE.installer} -Algorithm SHA256
               </div>
               <div aria-live="polite" className="text-[1.15rem] text-[#86EFAC]">
@@ -147,7 +155,7 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
               </div>
             </div>
 
-            <div className="flex items-start gap-[0.9rem] border border-white/25 bg-white/10 px-[1.4rem] py-[1.1rem] text-[1.22rem] text-white/92">
+            <div className="flex items-start gap-[0.9rem] border border-white/25 bg-white/10 px-[1.4rem] py-[1.1rem] text-[1.22rem] text-white/95">
               <CircleAlert className="mt-[0.2rem] h-[1.5rem] w-[1.5rem] shrink-0" aria-hidden="true" />
               <p>
                 First-launch tip: Since v0.1.0 is a fresh community build, Windows SmartScreen may ask you to confirm opening it. Choose “More info” then “Run anyway”.
@@ -156,7 +164,7 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
           </div>
 
           {/* Right Quick Setup Card */}
-          <div className="flex flex-col justify-between gap-[2.8rem] border border-[#E5E6EB] bg-white p-[3.2rem]">
+          <div className="flex flex-col justify-between gap-[2.8rem] border border-[#E5E6EB] bg-white p-[3.2rem] max-[560px]:p-[2.4rem]">
             <div>
               <h3 className="text-[1.8rem] font-medium text-[#111827]">Quick 4-step setup</h3>
               <ol className="mt-[1.6rem] divide-y divide-[#E5E6EB] border-y border-[#E5E6EB]">
@@ -180,8 +188,8 @@ export function DownloadSection({ onOpenDocs }: DownloadSectionProps) {
               <h3 className="text-[1.6rem] font-medium text-[#111827]">What you need</h3>
               <dl className="mt-[1rem] divide-y divide-[#E5E6EB] border-y border-[#E5E6EB]">
                 {SYSTEM_REQUIREMENTS.slice(0, 5).map((req) => (
-                  <div key={req.label} className="flex items-center justify-between gap-[1rem] py-[0.8rem] text-[1.22rem]">
-                    <dt className="text-[#6B7280]">{req.label}</dt>
+                  <div key={req.label} className="flex items-baseline justify-between gap-[1.6rem] py-[0.9rem] text-[1.25rem]">
+                    <dt className="shrink-0 text-[#454D5F]">{req.label}</dt>
                     <dd className="text-right font-medium text-[#111827]">{req.value}</dd>
                   </div>
                 ))}

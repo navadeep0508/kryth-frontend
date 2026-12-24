@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  Download,
   Eye,
   EyeOff,
   FileCode2,
@@ -19,7 +20,6 @@ import {
   PanelRightClose,
   PanelRightOpen,
   Paperclip,
-  Play,
   Plus,
   RotateCcw,
   Search,
@@ -300,9 +300,55 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
       style={{
         background: 'linear-gradient(180deg, #165DFF 0%, #1553EE 76%, #1D5AF5 100%)',
       }}
-      className="relative h-[96.8rem] w-full overflow-hidden text-white select-none"
+      className="relative h-[104rem] w-full overflow-hidden text-white select-none max-[560px]:h-[102rem]"
     >
-      {/* Top Navbar (6.6rem tall) */}
+      {/* Lightweight Open-Sky Atmosphere: upper-right daylight glow, subtle clouds, corner bird silhouettes & horizon haze */}
+      <div
+        aria-hidden="true"
+        style={{
+          background:
+            'radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 54%)',
+        }}
+        className="pointer-events-none absolute inset-0 z-0"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[9rem] left-[-6rem] z-0 h-[14rem] w-[42rem] rounded-full bg-white/14 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-b pointer-events-none absolute top-[18rem] right-[-4rem] z-0 h-[16rem] w-[48rem] rounded-full bg-white/16 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[34rem] left-[18%] z-0 h-[12rem] w-[36rem] rounded-full bg-white/10 blur-3xl"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 120 40"
+        fill="none"
+        className="pointer-events-none absolute top-[11rem] left-[6rem] z-0 w-[9rem] opacity-25 max-[560px]:hidden"
+      >
+        <path d="M6 18 Q13 10 20 18 Q27 10 34 18" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
+        <path d="M56 10 Q61 4 66 10 Q71 4 76 10" stroke="white" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 80 32"
+        fill="none"
+        className="pointer-events-none absolute top-[15rem] right-[8rem] z-0 w-[6.5rem] opacity-20 max-[560px]:hidden"
+      >
+        <path d="M12 18 Q18 11 24 18 Q30 11 36 18" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+      <div
+        aria-hidden="true"
+        style={{
+          background: 'linear-gradient(to top, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 45%, transparent 100%)',
+        }}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[28rem]"
+      />
+
+      {/* Simplified Top Navbar (6.6rem tall) */}
       <header className="relative z-40 mx-auto flex h-[6.6rem] w-full items-center justify-between px-[1.4rem] sm:px-[3.2rem]">
         <div className="flex items-center">
           <a href="#product" className="inline-flex items-center gap-[1rem] text-white no-underline">
@@ -323,12 +369,6 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
             className="ml-[8.6rem] hidden items-center gap-[2.7rem] max-[900px]:hidden md:flex"
           >
             <a
-              href="#product"
-              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
-            >
-              Product
-            </a>
-            <a
               href="#use-cases"
               className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
             >
@@ -343,12 +383,6 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
               className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
             >
               Docs
-            </a>
-            <a
-              href="#download"
-              className="text-[1.12rem] font-medium uppercase tracking-[0.06em] text-white/90 transition-opacity hover:text-white hover:opacity-100"
-            >
-              Download
             </a>
             <a
               href="#faq"
@@ -388,7 +422,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
       </header>
 
       {/* Centred User-Friendly Copy Block */}
-      <div className="relative z-30 mx-auto mt-[3rem] flex max-w-[78rem] flex-col items-center px-[2rem] text-center max-[560px]:mt-[2.4rem]">
+      <div className="relative z-30 mx-auto mt-[2.4rem] flex max-w-[78rem] flex-col items-center px-[2rem] text-center max-[560px]:mt-[2rem]">
         <div
           style={{ animationDelay: '0s' }}
           className="fm-rise inline-flex h-[3.1rem] items-center gap-[0.9rem] rounded-full border border-white/30 bg-white/10 pl-[0.4rem] pr-[1.4rem]"
@@ -403,7 +437,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
 
         <h1
           style={{ animationDelay: '0.07s' }}
-          className="fm-rise font-editorial mt-[1.9rem] text-[6.5rem] leading-[0.99] text-white max-[560px]:text-[4.6rem]"
+          className="fm-rise font-editorial mt-[1.8rem] text-[6.5rem] leading-[0.99] text-white max-[560px]:text-[4.5rem]"
         >
           One smart assistant
           <br />
@@ -412,57 +446,53 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
 
         <p
           style={{ animationDelay: '0.14s' }}
-          className="fm-rise mt-[1.5rem] max-w-[54rem] text-[1.42rem] leading-[1.45] text-white/88"
+          className="fm-rise mt-[1.4rem] max-w-[54rem] text-[1.42rem] leading-[1.45] text-white/90"
         >
           Ask <span translate="no">KRYTH</span> in plain English to organize or edit your files, run tasks for you, and browse websites side by side—with built-in backups and full control.
         </p>
 
         <div
           style={{ animationDelay: '0.21s' }}
-          className="fm-rise mt-[2.1rem] flex flex-wrap items-center justify-center gap-[1.8rem] max-[560px]:flex-col max-[560px]:gap-[1.1rem]"
+          className="fm-rise mt-[2rem] flex flex-wrap items-center justify-center gap-[1.4rem] max-[560px]:flex-col max-[560px]:gap-[1rem]"
         >
           <a
-            href="#use-cases"
-            className="inline-flex h-[4rem] items-center justify-center bg-[#0B0B0F] px-[2.2rem] text-[1.3rem] font-medium text-white transition-colors hover:bg-[#171A24]"
-          >
-            See What It Does
-          </a>
-          <a
             href="#download"
-            className="inline-flex items-center gap-[0.7rem] text-[1.3rem] font-medium text-white/95 transition-opacity hover:opacity-80"
+            className="inline-flex h-[4.4rem] items-center gap-[0.8rem] rounded-full bg-white px-[2.4rem] text-[1.35rem] font-medium text-[#111827] shadow-[0_8px_24px_rgba(9,24,92,0.22)] transition-colors hover:bg-white/92"
           >
-            <Play className="h-[1.15rem] w-[1.15rem] fill-white" aria-hidden="true" />
+            <Download className="h-[1.45rem] w-[1.45rem]" strokeWidth={1.9} aria-hidden="true" />
             <span>Download for Windows ({RELEASE.size})</span>
           </a>
           <a
-            href="/docs"
-            onClick={(e) => {
-              e.preventDefault();
-              onOpenDocs();
-            }}
-            className="inline-flex items-center gap-[0.45rem] border-b border-white/40 pb-[0.15rem] text-[1.25rem] font-medium text-white/90 transition-colors hover:border-white hover:text-white"
+            href="#use-cases"
+            className="inline-flex h-[4.4rem] items-center justify-center rounded-full border border-white/40 bg-white/10 px-[2.2rem] text-[1.3rem] font-medium text-white transition-colors hover:bg-white/18"
           >
-            <span>User Guide</span>
-            <ArrowRight className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+            See What It Does
           </a>
         </div>
+
+        <p
+          style={{ animationDelay: '0.26s' }}
+          className="fm-rise mt-[1.1rem] text-[1.18rem] font-medium text-white/82"
+        >
+          Windows 10/11 (64-bit) · Open Source · Runs locally with auto-backups
+        </p>
       </div>
 
-      {/* Authentic KRYTH Desktop App Window (3-pane interactive preview) */}
+      {/* Authentic Light-Only KRYTH Desktop App Window (z-20 cleanly framed above grass horizon) */}
       <div
         id="workspace-canvas"
-        className="fm-dash-rise absolute left-1/2 top-[43.2rem] z-10 w-[104rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[48.5rem] max-[560px]:w-[42rem]"
+        className="fm-dash-rise absolute left-1/2 top-[41.2rem] z-20 w-[104rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[46.5rem] max-[560px]:w-[42rem]"
       >
         <div
           ref={dashRef}
           style={{
             backgroundColor: theme.shellBg,
-            borderColor: theme.shellBorder,
+            borderColor: 'rgba(255, 255, 255, 0.55)',
             color: theme.textPrimary,
             transform: 'perspective(160rem) rotateX(0deg) rotateY(0deg)',
-            boxShadow: '0 3.2rem 8rem -1.2rem rgba(9, 24, 92, 0.58)',
+            boxShadow: '0 2.8rem 7rem -1.2rem rgba(9, 24, 92, 0.52), 0 0 0 1px rgba(17, 24, 39, 0.08)',
           }}
-          className="flex h-[48.5rem] w-full flex-col overflow-hidden border text-left transition-colors duration-200 max-[560px]:h-[42.5rem]"
+          className="flex h-[46.5rem] w-full flex-col overflow-hidden border text-left max-[560px]:h-[41.5rem]"
         >
           {/* KRYTH Desktop Titlebar */}
           <div
