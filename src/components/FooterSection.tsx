@@ -2,7 +2,7 @@ import { RELEASE } from '../data/releaseData';
 
 export function FooterSection() {
   return (
-    <footer className="border-t border-[#E5E6EB] bg-[#1B48E8] px-[4.4rem] py-[4.8rem] text-white max-[900px]:px-[2.4rem]">
+    <footer className="border-t border-[#E5E6EB] bg-[#165DFF] px-[4.4rem] py-[4.8rem] text-white max-[900px]:px-[2.4rem]">
       <div className="mx-auto flex max-w-[136rem] flex-col items-start justify-between gap-[2.4rem] sm:flex-row sm:items-center">
         <div className="flex items-center gap-[1rem]">
           <span className="flex h-[3rem] w-[3rem] items-center justify-center rounded-full bg-white p-[0.4rem]">
@@ -10,7 +10,7 @@ export function FooterSection() {
           </span>
           <div>
             <div translate="no" className="text-[1.6rem] font-semibold">KRYTH</div>
-            <div className="text-[1.2rem] text-white/75">
+            <div className="text-[1.2rem] text-white/82">
               Native Windows AI workspace · © 2026 Navadeep Pullagura
             </div>
           </div>

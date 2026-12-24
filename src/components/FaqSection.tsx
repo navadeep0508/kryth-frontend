@@ -12,7 +12,7 @@ const FAQ_ITEMS = [
     id: 'control-modes',
     question: 'How do I control what KRYTH is allowed to change?',
     answer:
-      'Switch between Manual, Audit & Verify, Code & Diff, and Autonomous modes. Canonical resolve_path() checks fail closed on ../ traversals, UNC paths, and external NTFS junctions.',
+      'Switch between Audit & Verify, Code & Diff, Browser Agent, and Autonomous modes. Canonical resolve_path() checks fail closed on ../ traversals, UNC paths, and external NTFS junctions.',
   },
   {
     id: 'undo-rewind',
@@ -40,16 +40,16 @@ export function FaqSection() {
   return (
     <section
       id="faq"
-      className="border-t border-[#E5E6EB] bg-white px-[4.4rem] py-[8.8rem] text-[#0B0B0F] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
+      className="border-t border-[#E5E6EB] bg-white px-[4.4rem] py-[8.8rem] text-[#111827] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
     >
       <div className="mx-auto grid max-w-[136rem] grid-cols-1 gap-[4rem] min-[901px]:grid-cols-[1fr_1.6fr]">
         <div>
-          <h2 className="font-editorial text-[4.8rem] leading-[0.98] text-[#0B0B0F] max-[560px]:text-[3.8rem]">
+          <h2 className="font-editorial text-[4.8rem] leading-[0.98] text-[#111827] max-[560px]:text-[3.8rem]">
             Frequently asked
             <br />
             questions
           </h2>
-          <p className="mt-[1.4rem] max-w-[36rem] text-[1.55rem] leading-[1.45] text-[#4B5563]">
+          <p className="mt-[1.4rem] max-w-[36rem] text-[1.55rem] leading-[1.45] text-[#454D5F]">
             Permissions, Shadow-Git checkpoints, local privacy, and Windows installer verification.
           </p>
         </div>
@@ -64,12 +64,12 @@ export function FaqSection() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-[2rem] py-[2rem] text-left transition-colors hover:text-[#1B48E8]"
+                    className="flex w-full items-center justify-between gap-[2rem] py-[2rem] text-left transition-colors hover:text-[#165DFF]"
                   >
-                    <span className="text-[1.75rem] font-medium text-[#0B0B0F]">{item.question}</span>
+                    <span className="text-[1.75rem] font-medium text-[#111827]">{item.question}</span>
                     <span
-                      className={`flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-full border border-[#D4D6DC] transition-transform duration-150 ${
-                        isOpen ? 'rotate-180 bg-[#0B0B0F] text-white' : 'bg-[#F7F8FA] text-[#0B0B0F]'
+                      className={`flex h-[3.2rem] w-[3.2rem] shrink-0 items-center justify-center rounded-full border border-[#D0D4DC] transition-transform duration-150 ${
+                        isOpen ? 'rotate-180 bg-[#165DFF] border-[#165DFF] text-white' : 'bg-[#F5F5F7] text-[#111827]'
                       }`}
                     >
                       <ChevronDown className="h-[1.5rem] w-[1.5rem]" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function FaqSection() {
                   </button>
                 </h3>
                 <div hidden={!isOpen} className="pb-[2rem] pr-[4rem]">
-                  <p className="text-[1.45rem] leading-[1.5] text-[#4B5563]">{item.answer}</p>
+                  <p className="text-[1.45rem] leading-[1.5] text-[#454D5F]">{item.answer}</p>
                 </div>
               </div>
             );

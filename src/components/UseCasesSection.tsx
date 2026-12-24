@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { Briefcase, DollarSign, Layers, MoreVertical } from 'lucide-react';
+import { FileCode2, GitBranch, Layers, MoreVertical, ShieldCheck } from 'lucide-react';
 
 const CARD_HILL_URL =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011352_4b303e86-b02b-4b54-b032-b156a30b93df.png&w=1600&q=88';
@@ -7,10 +7,67 @@ const CARD_HILL_URL =
 const CARD_GRASS_CLOSEUP_URL =
   'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261204_011418_dc4d707b-fbde-44d3-8e67-c8d60191cc44.png&w=1800&q=88';
 
-// Spline points evaluated across normalized x in [0, 1] -> y in SVG coordinates (viewBox 0 0 600 220)
+type TelemetryFilter = 'all' | 'path' | 'conpty';
+
+const TELEMETRY_MODES: Record<
+  TelemetryFilter,
+  {
+    label: string;
+    metricName: string;
+    accentColor: string;
+    lineStroke: string;
+    unit: string;
+    minVal: number;
+    maxVal: number;
+    restVal: number;
+    minPct: number;
+    maxPct: number;
+    restPct: number;
+  }
+> = {
+  all: {
+    label: 'All Guards',
+    metricName: 'Verification Check Trend',
+    accentColor: '#4ADE80',
+    lineStroke: '#FFFFFF',
+    unit: 'checks',
+    minVal: 38,
+    maxVal: 260,
+    restVal: 124,
+    minPct: 4,
+    maxPct: 27,
+    restPct: 18,
+  },
+  path: {
+    label: 'Path Boundary',
+    metricName: 'Canonical Path Validations',
+    accentColor: '#60A5FA',
+    lineStroke: '#93C5FD',
+    unit: 'guards',
+    minVal: 42,
+    maxVal: 310,
+    restVal: 168,
+    minPct: 6,
+    maxPct: 32,
+    restPct: 22,
+  },
+  conpty: {
+    label: 'ConPTY Shell',
+    metricName: 'Supervised Command Runs',
+    accentColor: '#FBBF24',
+    lineStroke: '#FDE68A',
+    unit: 'runs',
+    minVal: 19,
+    maxVal: 184,
+    restVal: 96,
+    minPct: 5,
+    maxPct: 24,
+    restPct: 15,
+  },
+};
+
 function evalCurveY(t: number): number {
   const clampT = Math.max(0, Math.min(1, t));
-  // Smooth rising curve from bottom-left (0, 185) up toward (1, 34) with organic wave
   return 186 - clampT * 144 - Math.sin(clampT * Math.PI * 1.65) * 18;
 }
 
@@ -29,7 +86,7 @@ function buildSplinePaths() {
 const { linePath: CURVE_LINE_PATH, areaPath: CURVE_AREA_PATH } = buildSplinePaths();
 
 export function UseCasesSection() {
-  // === CARD 1: 2-DISC PHYSICS TOY STATE ===
+  // === CARD 1: SHADOW-GIT & CODE DIFF PHYSICS TOY ===
   const card1Ref = useRef<HTMLDivElement>(null);
   const [discPositions, setDiscPositions] = useState({
     ax: 13.5,
@@ -77,7 +134,6 @@ export function UseCasesSection() {
         p.vyB += (p.homeBy - p.by) * kHome;
       }
 
-      // Gentle cursor magnetic pull within 20rem
       if (p.cursorActive && !p.grabbed) {
         const dCA = Math.hypot(p.cursorRemX - p.ax, p.cursorRemY - p.ay);
         if (dCA < 20 && dCA > 0.1) {
@@ -106,7 +162,6 @@ export function UseCasesSection() {
         p.by += p.vyB;
       }
 
-      // Enforce fixed 12.3rem rod constraint iteratively
       for (let iter = 0; iter < 4; iter++) {
         const dx = p.bx - p.ax;
         const dy = p.by - p.ay;
@@ -171,13 +226,13 @@ export function UseCasesSection() {
     setCard1Parallax({ x: 0, y: 0 });
   };
 
-  // === CARD 2: WORKFLOW STEPS & LAGGING CURSOR PILL ===
+  // === CARD 2: WEBVIEW2 & APPROVAL PIPELINE WITH KRYTH FOLLOWER ===
   const card2Ref = useRef<HTMLDivElement>(null);
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [idlePulseStep, setIdlePulseStep] = useState(0);
   const [card2Parallax, setCard2Parallax] = useState({ x: 0, y: 0 });
-  const [followerPos, setFollowerPos] = useState({ x: 46, y: 42 });
-  const followerTargetRef = useRef({ x: 46, y: 42, inside: false });
+  const [followerPos, setFollowerPos] = useState({ x: 46, y: 37 });
+  const followerTargetRef = useRef({ x: 46, y: 37, inside: false });
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -189,7 +244,7 @@ export function UseCasesSection() {
   useEffect(() => {
     let rafId = 0;
     let cx = 46;
-    let cy = 42;
+    let cy = 37;
     const loop = () => {
       const tgt = followerTargetRef.current;
       cx += (tgt.x - cx) * 0.1;
@@ -208,8 +263,8 @@ export function UseCasesSection() {
     const ny = (e.clientY - rect.top) / rect.height;
     setCard2Parallax({ x: (0.5 - nx) * 3.2, y: (0.5 - ny) * 1.4 });
     followerTargetRef.current = {
-      x: Math.max(12, Math.min(86, nx * 100)),
-      y: Math.max(18, Math.min(48, ny * 100)),
+      x: Math.max(12, Math.min(82, nx * 100)),
+      y: Math.max(16, Math.min(41, ny * 100)),
       inside: true,
     };
   };
@@ -217,14 +272,15 @@ export function UseCasesSection() {
   const handleCard2PointerLeave = () => {
     setHoveredStep(null);
     setCard2Parallax({ x: 0, y: 0 });
-    followerTargetRef.current = { x: 46, y: 42, inside: false };
+    followerTargetRef.current = { x: 46, y: 37, inside: false };
   };
 
   const badgeText =
-    hoveredStep === 0 ? 'good flow' : hoveredStep === 2 ? 'approved' : 'ship it';
+    hoveredStep === 0 ? 'dom tree read' : hoveredStep === 2 ? 'guard verified' : 'patch ready';
 
-  // === CARD 3: SPLINE TREND CURVE ===
+  // === CARD 3: COLOR-ADAPTIVE TELEMETRY SPLINE PANEL ===
   const card3Ref = useRef<HTMLDivElement>(null);
+  const [telemetryMode, setTelemetryMode] = useState<TelemetryFilter>('all');
   const [curveT, setCurveT] = useState(0.56);
   const [card3Hovering, setCard3Hovering] = useState(false);
   const [card3Parallax, setCard3Parallax] = useState({ x: 0, y: 0 });
@@ -248,10 +304,15 @@ export function UseCasesSection() {
     setCard3Parallax({ x: 0, y: 0 });
   };
 
+  const activeTelemetry = TELEMETRY_MODES[telemetryMode];
   const dotX = curveT * 600;
   const dotY = evalCurveY(curveT);
-  const leadCount = card3Hovering ? Math.round(38 + curveT * (260 - 38)) : 124;
-  const convPct = card3Hovering ? Math.round(4 + curveT * (27 - 4)) : 18;
+  const metricCount = card3Hovering
+    ? Math.round(activeTelemetry.minVal + curveT * (activeTelemetry.maxVal - activeTelemetry.minVal))
+    : activeTelemetry.restVal;
+  const convPct = card3Hovering
+    ? Math.round(activeTelemetry.minPct + curveT * (activeTelemetry.maxPct - activeTelemetry.minPct))
+    : activeTelemetry.restPct;
 
   // Rod geometry in rems for Card 1
   const rodDx = discPositions.bx - discPositions.ax;
@@ -262,41 +323,49 @@ export function UseCasesSection() {
   return (
     <section
       id="use-cases"
-      className="bg-white px-[4.4rem] pt-[9.3rem] pb-[9rem] text-[#0B0B0F] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
+      className="bg-white px-[4.4rem] pt-[9.3rem] pb-[9rem] text-[#111827] max-[900px]:px-[2.4rem] max-[900px]:py-[6.5rem]"
     >
       <div className="mx-auto max-w-[136rem]">
-        {/* Grey pill tag */}
-        <div className="inline-flex h-[3.6rem] items-center gap-[1rem] rounded-full bg-[#EFEFF1] pl-[0.4rem] pr-[1.6rem]">
-          <span className="flex h-[2.8rem] w-[2.8rem] items-center justify-center rounded-full bg-[#0B0B0F] text-white">
+        {/* Crisp KRYTH pill badge */}
+        <div className="inline-flex h-[3.6rem] items-center gap-[1rem] rounded-full bg-[#F2F3F5] pl-[0.4rem] pr-[1.6rem]">
+          <span className="flex h-[2.8rem] w-[2.8rem] items-center justify-center rounded-full bg-[#165DFF] text-white">
             <Layers className="h-[1.4rem] w-[1.4rem]" strokeWidth={1.75} aria-hidden="true" />
           </span>
-          <span className="text-[1.15rem] font-semibold tracking-[0.06em] text-[#0B0B0F]">
+          <span className="text-[1.15rem] font-semibold tracking-[0.06em] text-[#111827]">
             USE CASES
           </span>
         </div>
 
         {/* Bottom-aligned Header Row */}
         <div className="mt-[2.8rem] flex flex-col justify-between gap-[3rem] min-[901px]:flex-row min-[901px]:items-end">
-          <h2 className="font-editorial text-[5.4rem] leading-[0.98] text-[#0B0B0F] max-[560px]:text-[4.2rem]">
-            Automation for
+          <h2 className="font-editorial text-[5.4rem] leading-[0.98] text-[#111827] max-[560px]:text-[4.2rem]">
+            One agent for
             <br />
-            every workflow
+            every local workflow
           </h2>
-          <p className="max-w-[46.8rem] text-[2.15rem] leading-[1.35] text-[#4B5563]">
-            KRYTH coordinates code editing, live WebView2 tabs, and supervised checks while maintaining clarity and local control.
+          <p className="max-w-[46.8rem] text-[2.15rem] leading-[1.35] text-[#454D5F]">
+            KRYTH pairs an inspectable Python runtime with isolated ConPTY shells, Shadow-Git checkpoints, and WebView2 tabs.
           </p>
         </div>
 
-        {/* Cards Grid (gap 2.1rem, Row 1 = 49.8 : 84.2, Row 2 = Full width) */}
+        {/* Cards Grid (Row 1 = 49.8 : 84.2 across Deep Cobalt & KRYTH Blue; Row 2 = Obsidian Cobalt Split) */}
         <div className="mt-[5.2rem] grid grid-cols-1 gap-[2.1rem] min-[901px]:grid-cols-[49.8fr_84.2fr]">
-          {/* CARD 1: BUSINESS OPERATIONS / DIFFS & SHADOW-GIT PHYSICS TOY */}
+          {/* CARD 1: CODE EDITING & SHADOW-GIT PHYSICS TOY */}
           <div
             ref={card1Ref}
             onPointerMove={handleCard1PointerMove}
             onPointerLeave={handleCard1PointerLeave}
-            className="fm-card-dots relative h-[44.6rem] overflow-hidden bg-[#12319E] p-[3.2rem] text-white select-none"
+            style={{
+              background: 'linear-gradient(180deg, #0D2E8C 0%, #103299 75%, #12319E 100%)',
+            }}
+            className="fm-card-dots relative h-[44.6rem] overflow-hidden p-[3.2rem] text-white select-none"
           >
-            {/* Thin white-28% concentric blueprint arcs */}
+            {/* Subtle monospace surface tag */}
+            <div className="relative z-20 inline-flex items-center gap-[0.6rem] rounded-full border border-white/22 bg-white/10 px-[1rem] py-[0.35rem] font-mono text-[1.05rem] text-white/90">
+              <span className="h-[0.55rem] w-[0.55rem] rounded-full bg-[#4ADE80]" aria-hidden="true" />
+              <span>base_sha · resolve_path()</span>
+            </div>
+
             <svg
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full"
@@ -307,9 +376,8 @@ export function UseCasesSection() {
               <circle cx="250" cy="180" r="210" stroke="rgba(255,255,255,0.12)" />
             </svg>
 
-            {/* Physics-coupled discs + connecting rod */}
-            <div className="relative h-[26rem] w-full">
-              {/* Rigid Rod */}
+            {/* Physics-coupled discs + rigid connecting rod */}
+            <div className="relative h-[23.5rem] w-full">
               <div
                 aria-hidden="true"
                 style={{
@@ -322,10 +390,10 @@ export function UseCasesSection() {
                 className="pointer-events-none absolute h-[0.7rem] -translate-y-1/2 bg-white shadow-sm"
               />
 
-              {/* Disc A: 9.6rem white disc with briefcase */}
+              {/* Disc A: 9.6rem white disc — Code Patch Engine */}
               <button
                 type="button"
-                aria-label="Grab and fling workspace disc"
+                aria-label="Grab and fling Code Patch disc"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   try {
@@ -342,15 +410,15 @@ export function UseCasesSection() {
                   left: `${discPositions.ax}rem`,
                   top: `${discPositions.ay}rem`,
                 }}
-                className="absolute flex h-[9.6rem] w-[9.6rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white text-[#0B0B0F] shadow-[0_14px_34px_rgba(0,0,0,0.28)] active:cursor-grabbing"
+                className="absolute flex h-[9.6rem] w-[9.6rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white text-[#165DFF] shadow-[0_14px_34px_rgba(0,0,0,0.32)] active:cursor-grabbing"
               >
-                <Briefcase className="h-[3.6rem] w-[3.6rem]" strokeWidth={1.75} aria-hidden="true" />
+                <FileCode2 className="h-[3.6rem] w-[3.6rem]" strokeWidth={1.75} aria-hidden="true" />
               </button>
 
-              {/* Disc B: 7.4rem white disc with overlapping $ badges */}
+              {/* Disc B: 7.4rem frosted KRYTH disc — Shadow-Git + Path Guard */}
               <button
                 type="button"
-                aria-label="Grab and fling checkpoint disc"
+                aria-label="Grab and fling Shadow-Git checkpoint disc"
                 onPointerDown={(e) => {
                   e.stopPropagation();
                   try {
@@ -367,26 +435,26 @@ export function UseCasesSection() {
                   left: `${discPositions.bx}rem`,
                   top: `${discPositions.by}rem`,
                 }}
-                className="absolute flex h-[7.4rem] w-[7.4rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full bg-white text-[#0B0B0F] shadow-[0_14px_34px_rgba(0,0,0,0.28)] active:cursor-grabbing"
+                className="absolute flex h-[7.4rem] w-[7.4rem] -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-[#165DFF] bg-[#EEF4FF] text-[#111827] shadow-[0_14px_34px_rgba(0,0,0,0.32)] active:cursor-grabbing"
               >
-                <div className="relative flex items-center">
-                  <DollarSign className="h-[2.4rem] w-[2.4rem] -mr-[0.7rem]" strokeWidth={2} aria-hidden="true" />
-                  <DollarSign className="h-[2.4rem] w-[2.4rem] opacity-75" strokeWidth={2} aria-hidden="true" />
+                <div className="relative flex items-center gap-[0.2rem]">
+                  <GitBranch className="h-[2.3rem] w-[2.3rem] text-[#165DFF]" strokeWidth={2} aria-hidden="true" />
+                  <ShieldCheck className="h-[2.1rem] w-[2.1rem] text-[#16A34A]" strokeWidth={2} aria-hidden="true" />
                 </div>
               </button>
             </div>
 
             {/* Centred Copy */}
-            <div className="relative z-20 mx-auto max-w-[34rem] text-center">
+            <div className="relative z-20 mx-auto max-w-[35rem] text-center">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
-                Business Operations
+                Code Editing &amp; Shadow-Git
               </h3>
-              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/80">
-                Automatically routing actions and keeping operational processes moving.
+              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/82">
+                Path-bounded diffs coupled directly to automatic pre-write checkpoints.
               </p>
             </div>
 
-            {/* Parallax Grass Image fading smoothly into navy */}
+            {/* Parallax Grass Image fading into card base */}
             <div
               aria-hidden="true"
               style={{ transform: `translate3d(${card1Parallax.x}rem, ${card1Parallax.y}rem, 0)` }}
@@ -408,45 +476,53 @@ export function UseCasesSection() {
             />
           </div>
 
-          {/* CARD 2: FINANCE & WEBVIEW2 TRANSLUCENT STEP CARDS + AVATAR FOLLOWER */}
+          {/* CARD 2: WEBVIEW2 & GATE ROUTING (KRYTH Blue Accent Panel with Color-Coded Step Strips) */}
           <div
             ref={card2Ref}
             onPointerMove={handleCard2PointerMove}
             onPointerLeave={handleCard2PointerLeave}
-            className="fm-card-dots relative h-[44.6rem] overflow-hidden bg-[#12319E] p-[3.2rem] text-white select-none"
+            style={{
+              background: 'linear-gradient(180deg, #165DFF 0%, #1143BA 62%, #12319E 100%)',
+            }}
+            className="fm-card-dots relative h-[44.6rem] overflow-hidden p-[3.2rem] text-white select-none"
           >
-            {/* Square geometric corner decoration */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/15"
+              className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18"
             />
 
-            {/* Row of 3 translucent step cards cropped off left edge */}
-            <div className="relative z-20 -ml-[3.5rem] mt-[1rem] flex items-center gap-0 overflow-visible">
-              {/* Step 1 (cropped left edge) */}
+            {/* Row of 3 color-coded KRYTH pipeline step panels */}
+            <div className="relative z-20 -ml-[3.5rem] mt-[1rem] flex items-center gap-0 overflow-visible max-[560px]:-ml-[1.2rem]">
+              {/* Step 1: Read */}
               <div
                 onMouseEnter={() => setHoveredStep(0)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
                   transform: hoveredStep === 0 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[22rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
+                className={`w-[22rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:w-[16rem] ${
                   hoveredStep === 0
-                    ? 'border-white/55 bg-white/20'
-                    : 'border-white/24 bg-white/10'
+                    ? 'border-white/75 bg-white text-[#111827]'
+                    : 'border-white/28 bg-[#0C256D]/55 text-white'
                 }`}
               >
-                <div className="flex items-center justify-between text-[1.1rem] text-white/75">
-                  <span>Trigger</span>
-                  <MoreVertical className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+                <div className="flex items-center justify-between text-[1.08rem]">
+                  <span
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                      hoveredStep === 0 ? 'bg-[#EEF4FF] text-[#165DFF]' : 'bg-white/15 text-[#BFDBFE]'
+                    }`}
+                  >
+                    Read · DOM
+                  </span>
+                  <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
-                <div className="mt-[0.8rem] text-[1.35rem] font-medium text-white">
+                <div className="mt-[0.8rem] text-[1.35rem] font-medium">
                   Inspect repo &amp; DOM
                 </div>
               </div>
 
               {/* Pulse Connector 1 */}
-              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/28">
+              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
                 <span
                   className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
                     hoveredStep === 1 || (hoveredStep === null && idlePulseStep === 0)
@@ -456,30 +532,36 @@ export function UseCasesSection() {
                 />
               </div>
 
-              {/* Step 2 */}
+              {/* Step 2: Capture */}
               <div
                 onMouseEnter={() => setHoveredStep(1)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
                   transform: hoveredStep === 1 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[24rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
+                className={`w-[24rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:w-[18.5rem] ${
                   hoveredStep === 1
-                    ? 'border-white/55 bg-white/20'
-                    : 'border-white/24 bg-white/10'
+                    ? 'border-white/75 bg-white text-[#111827]'
+                    : 'border-white/28 bg-[#0C256D]/55 text-white'
                 }`}
               >
-                <div className="flex items-center justify-between text-[1.1rem] text-white/75">
-                  <span>Extract Data</span>
-                  <MoreVertical className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+                <div className="flex items-center justify-between text-[1.08rem]">
+                  <span
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                      hoveredStep === 1 ? 'bg-[#F0FDF4] text-[#15803D]' : 'bg-[#16A34A]/30 text-[#BBF7D0]'
+                    }`}
+                  >
+                    WebView2
+                  </span>
+                  <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
-                <div className="mt-[0.8rem] text-[1.35rem] font-medium text-white">
+                <div className="mt-[0.8rem] text-[1.35rem] font-medium">
                   Capture selector &amp; diff
                 </div>
               </div>
 
               {/* Pulse Connector 2 */}
-              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/28">
+              <div aria-hidden="true" className="relative h-[2px] w-[4.2rem] shrink-0 bg-white/30 max-[560px]:w-[2.2rem]">
                 <span
                   className={`absolute inset-y-0 left-0 w-full bg-white transition-opacity duration-300 ${
                     hoveredStep === 2 || (hoveredStep === null && idlePulseStep === 1)
@@ -489,28 +571,34 @@ export function UseCasesSection() {
                 />
               </div>
 
-              {/* Step 3 */}
+              {/* Step 3: Guard */}
               <div
                 onMouseEnter={() => setHoveredStep(2)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
                   transform: hoveredStep === 2 ? 'translateY(-0.4rem)' : 'translateY(0)',
                 }}
-                className={`w-[25rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
+                className={`w-[25rem] shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 max-[560px]:hidden ${
                   hoveredStep === 2
-                    ? 'border-white/55 bg-white/20'
-                    : 'border-white/24 bg-white/10'
+                    ? 'border-white/75 bg-white text-[#111827]'
+                    : 'border-white/28 bg-[#0C256D]/55 text-white'
                 }`}
               >
-                <div className="flex items-center justify-between text-[1.1rem] text-white/75">
-                  <span>Validate</span>
-                  <MoreVertical className="h-[1.2rem] w-[1.2rem]" aria-hidden="true" />
+                <div className="flex items-center justify-between text-[1.08rem]">
+                  <span
+                    className={`rounded-full px-[0.7rem] py-[0.15rem] font-mono text-[0.95rem] font-semibold ${
+                      hoveredStep === 2 ? 'bg-[#FFFBEB] text-[#B45309]' : 'bg-[#D97706]/35 text-[#FDE68A]'
+                    }`}
+                  >
+                    Approve Gate
+                  </span>
+                  <MoreVertical className="h-[1.2rem] w-[1.2rem] opacity-70" aria-hidden="true" />
                 </div>
-                <div className="mt-[0.8rem] text-[1.35rem] font-medium text-white">
+                <div className="mt-[0.8rem] text-[1.35rem] font-medium">
                   Verify patch &amp; bounds
                 </div>
                 <div className="mt-[1rem] flex flex-wrap gap-[0.5rem]">
-                  {['name', 'path', 'sha', 'status'].map((tag) => (
+                  {['tab_id', 'path', 'sha', 'gate'].map((tag) => (
                     <span
                       key={tag}
                       className="bg-[#0B0B0F] px-[0.7rem] py-[0.25rem] font-mono text-[1rem] text-white"
@@ -522,7 +610,7 @@ export function UseCasesSection() {
               </div>
             </div>
 
-            {/* Lagging Pointer Arrow + Black Pill Badge with Avatar */}
+            {/* Lagging Pointer Arrow + KRYTH Emblem Status Pill */}
             <div
               aria-hidden="true"
               style={{
@@ -534,22 +622,21 @@ export function UseCasesSection() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
                 <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#0B0B0F" stroke="#FFFFFF" strokeWidth="1.5" />
               </svg>
-              <div className="inline-flex items-center gap-[0.65rem] rounded-full bg-[#0B0B0F] py-[0.35rem] pl-[0.35rem] pr-[1.1rem] text-[1.15rem] font-medium text-white shadow-lg">
-                <span
-                  style={{ backgroundPosition: '50% 100%' }}
-                  className="fm-avatar-sprite h-[2.1rem] w-[2.1rem] rounded-full border border-white/25"
-                />
-                <span>{badgeText}</span>
+              <div className="inline-flex items-center gap-[0.65rem] rounded-full bg-[#0B0B0F] py-[0.35rem] pl-[0.35rem] pr-[1.15rem] text-[1.15rem] font-medium text-white shadow-lg">
+                <span className="flex h-[2.1rem] w-[2.1rem] items-center justify-center rounded-full bg-white p-[0.25rem]">
+                  <img src="/brand/kryth-logo.png" alt="" className="h-full w-full object-contain" />
+                </span>
+                <span className="font-mono text-[1.08rem]">{badgeText}</span>
               </div>
             </div>
 
             {/* Centred Copy */}
-            <div className="relative z-20 mx-auto mt-[8.6rem] max-w-[52rem] text-center">
+            <div className="relative z-20 mx-auto mt-[9.6rem] max-w-[52rem] text-center max-[560px]:mt-[10.4rem]">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
-                WebView2 &amp; Approval Routing
+                WebView2 &amp; Gate Routing
               </h3>
-              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/80">
-                Capture live DOM selectors, validate patch hashes, and streamline human approvals across steps.
+              <p className="mt-[0.8rem] text-[1.65rem] leading-[1.35] text-white/86">
+                Capture live DOM selectors, verify patch hashes, and streamline human approvals across steps.
               </p>
             </div>
 
@@ -575,14 +662,16 @@ export function UseCasesSection() {
             />
           </div>
 
-          {/* CARD 3 (FULL WIDTH ROW 2): SALES & CRM / TELEMETRY SPLINE CURVE */}
+          {/* CARD 3 (FULL WIDTH ROW 2): ADAPTIVE TELEMETRY & GUARD COVERAGE PANEL */}
           <div
             ref={card3Ref}
             onPointerMove={handleCard3PointerMove}
             onPointerLeave={handleCard3PointerLeave}
-            className="fm-card-dots relative flex h-[44.6rem] flex-col justify-between overflow-hidden bg-[#12319E] p-[4rem] text-white select-none min-[901px]:col-span-2 min-[901px]:flex-row min-[901px]:items-end max-[900px]:h-auto max-[900px]:min-h-[46rem]"
+            style={{
+              background: 'linear-gradient(135deg, #091B52 0%, #0D297A 58%, #102D8A 100%)',
+            }}
+            className="fm-card-dots relative flex h-[44.6rem] flex-col justify-between overflow-hidden p-[4rem] text-white select-none min-[901px]:col-span-2 min-[901px]:flex-row min-[901px]:items-end max-[900px]:h-auto max-[900px]:min-h-[46rem]"
           >
-            {/* Thin architectural white-28% arcs */}
             <svg
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 h-full w-full"
@@ -595,41 +684,78 @@ export function UseCasesSection() {
 
             {/* Bottom-Left Title & Copy */}
             <div className="relative z-20 max-w-[38rem] self-end">
+              <div className="mb-[1.2rem] inline-flex items-center gap-[0.55rem] rounded-full border border-white/20 bg-white/10 px-[1rem] py-[0.35rem] font-mono text-[1rem] text-white/90">
+                <span>LOCAL TELEMETRY · ZERO UPLOAD</span>
+              </div>
               <h3 className="text-[2.6rem] font-medium tracking-[-0.02em] text-white">
                 Verification &amp; Guard Coverage
               </h3>
-              <p className="mt-[0.9rem] text-[1.7rem] leading-[1.35] text-white/82">
+              <p className="mt-[0.9rem] text-[1.7rem] leading-[1.35] text-white/84">
                 Inspect every workspace mutation, path check, and Shadow-Git snapshot the moment it runs.
               </p>
             </div>
 
-            {/* Right 60% Interactive Spline Trend Chart */}
-            <div className="relative z-20 mt-[2rem] w-full min-[901px]:mt-0 min-[901px]:w-[60%] min-[901px]:self-start">
-              <div className="flex flex-wrap items-baseline justify-between gap-[1.5rem]">
+            {/* Right 60% Color-Adaptive Telemetry Chart Panel */}
+            <div className="relative z-20 mt-[2rem] w-full border border-white/18 bg-[#081640]/80 p-[2.4rem] backdrop-blur-xs min-[901px]:mt-0 min-[901px]:w-[60%] min-[901px]:self-start">
+              <div className="flex flex-wrap items-start justify-between gap-[1.2rem]">
                 <div>
-                  <div className="text-[1.3rem] font-medium text-white/75">Verification Check Trend</div>
-                  <div className="mt-[0.4rem] flex items-baseline gap-[1rem]">
-                    <span className="font-mono text-[3.4rem] font-medium text-[#4ADE80]">
+                  <div className="text-[1.28rem] font-medium text-white/78">{activeTelemetry.metricName}</div>
+                  <div className="mt-[0.35rem] flex items-baseline gap-[1rem]">
+                    <span
+                      style={{ color: activeTelemetry.accentColor }}
+                      className="font-mono text-[3.4rem] font-medium tabular-nums transition-colors duration-200"
+                    >
                       +{convPct}%
                     </span>
-                    <span className="text-[1.45rem] text-white/85">Verified Confidence</span>
+                    <span className="text-[1.4rem] text-white/88">Verified Confidence</span>
                   </div>
+                </div>
+
+                {/* Color-Adaptive Panel Filter Pills */}
+                <div
+                  role="group"
+                  aria-label="Filter verification telemetry signal"
+                  className="inline-flex flex-wrap items-center gap-[0.4rem] rounded-full border border-white/20 bg-white/8 p-[0.3rem]"
+                >
+                  {(['all', 'path', 'conpty'] as TelemetryFilter[]).map((mode) => {
+                    const selected = telemetryMode === mode;
+                    const cfg = TELEMETRY_MODES[mode];
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setTelemetryMode(mode)}
+                        style={{
+                          backgroundColor: selected ? '#FFFFFF' : 'transparent',
+                          color: selected ? '#111827' : 'rgba(255,255,255,0.8)',
+                        }}
+                        className="inline-flex items-center gap-[0.45rem] rounded-full px-[1rem] py-[0.35rem] text-[1.08rem] font-medium transition-colors"
+                      >
+                        <span
+                          style={{ backgroundColor: cfg.accentColor }}
+                          className="h-[0.7rem] w-[0.7rem] rounded-full"
+                          aria-hidden="true"
+                        />
+                        <span>{cfg.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="relative mt-[1.6rem] h-[22rem] w-full">
+              <div className="relative mt-[1.4rem] h-[18.5rem] w-full">
                 <svg viewBox="0 0 600 220" preserveAspectRatio="none" className="h-full w-full overflow-visible">
                   <defs>
                     <linearGradient id="fm-curve-fill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
-                      <stop offset="100%" stopColor="rgba(255,255,255,0.0)" />
+                      <stop offset="0%" stopColor={activeTelemetry.accentColor} stopOpacity="0.28" />
+                      <stop offset="100%" stopColor={activeTelemetry.accentColor} stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
                   <path d={CURVE_AREA_PATH} fill="url(#fm-curve-fill)" />
-                  <path d={CURVE_LINE_PATH} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="2.5" />
+                  <path d={CURVE_LINE_PATH} fill="none" stroke={activeTelemetry.lineStroke} strokeWidth="2.5" />
 
-                  {/* Dashed vertical drop-line */}
                   <line
                     x1={dotX}
                     y1={dotY}
@@ -640,20 +766,18 @@ export function UseCasesSection() {
                     strokeDasharray="4 4"
                   />
 
-                  {/* Halo + Cream Dot */}
                   <circle cx={dotX} cy={dotY} r="13" fill="rgba(255,248,220,0.22)" />
-                  <circle cx={dotX} cy={dotY} r="5.5" fill="#FFFDF5" />
+                  <circle cx={dotX} cy={dotY} r="5.5" fill={activeTelemetry.accentColor} stroke="#FFFFFF" strokeWidth="1.5" />
                 </svg>
 
-                {/* White pill beside cursor dot */}
                 <div
                   style={{
-                    left: `${Math.min(82, Math.max(8, curveT * 100))}%`,
+                    left: `${Math.min(78, Math.max(8, curveT * 100))}%`,
                     top: `${(dotY / 220) * 100}%`,
                   }}
-                  className="pointer-events-none absolute -translate-y-1/2 translate-x-[1.6rem] rounded-full bg-white px-[1.2rem] py-[0.45rem] font-mono text-[1.2rem] font-medium text-[#0B0B0F] shadow-lg"
+                  className="pointer-events-none absolute -translate-y-1/2 translate-x-[1.6rem] rounded-full bg-white px-[1.2rem] py-[0.45rem] font-mono text-[1.2rem] font-medium text-[#111827] shadow-lg"
                 >
-                  {leadCount} checks
+                  {metricCount} {activeTelemetry.unit}
                 </div>
               </div>
             </div>
@@ -662,12 +786,12 @@ export function UseCasesSection() {
             <div
               aria-hidden="true"
               style={{ transform: `translate3d(${card3Parallax.x}rem, ${card3Parallax.y}rem, 0)` }}
-              className="pointer-events-none absolute inset-x-[-2rem] bottom-[-1rem] z-10 h-[18rem]"
+              className="pointer-events-none absolute inset-x-[-2.4rem] bottom-[-1rem] z-10 h-[18rem]"
             >
               <img
                 src={CARD_GRASS_CLOSEUP_URL}
                 alt=""
-                className="h-full w-full object-cover object-top"
+                className="h-full w-full scale-[1.03] object-cover object-top"
                 style={{
                   maskImage: 'linear-gradient(to bottom, transparent 0%, black 52%)',
                   WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, black 52%)',
@@ -676,7 +800,11 @@ export function UseCasesSection() {
             </div>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[5.5rem] bg-gradient-to-t from-[#12319E] to-transparent"
+              className="pointer-events-none absolute inset-y-0 right-0 z-10 w-[3rem] bg-gradient-to-l from-[#102D8A] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[5.5rem] bg-gradient-to-t from-[#102D8A] to-transparent"
             />
           </div>
         </div>
