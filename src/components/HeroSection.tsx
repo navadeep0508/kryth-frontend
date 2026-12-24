@@ -34,7 +34,7 @@ import {
 import { GrassHillsCanvas } from './GrassHillsCanvas';
 import { RELEASE } from '../data/releaseData';
 
-type PanelSurface = 'light' | 'cobalt' | 'obsidian';
+type PanelSurface = 'light';
 type CenterView = 'execution' | 'home' | 'settings';
 type RightTab = 'browser' | 'diff' | 'conpty';
 type ControlMode = 'Ask Before Edits' | 'Edit with Backups' | 'Browser Mode' | 'Auto Mode';
@@ -151,44 +151,6 @@ const SURFACE_THEMES: Record<
     composerBg: '#FFFFFF',
     composerBorder: '#D0D4DC',
   },
-  cobalt: {
-    label: 'Cobalt',
-    swatch: '#165DFF',
-    shellBg: '#0C287A',
-    shellBorder: 'rgba(255, 255, 255, 0.2)',
-    titlebarBg: '#091F62',
-    sidebarBg: '#0A226B',
-    sidebarBorder: 'rgba(255, 255, 255, 0.14)',
-    textPrimary: '#FFFFFF',
-    textSecondary: 'rgba(255, 255, 255, 0.84)',
-    textMuted: 'rgba(255, 255, 255, 0.65)',
-    subtleBg: 'rgba(255, 255, 255, 0.1)',
-    selectedBg: 'rgba(22, 93, 255, 0.45)',
-    selectedText: '#FFFFFF',
-    cardBg: 'rgba(255, 255, 255, 0.08)',
-    cardBorder: 'rgba(255, 255, 255, 0.18)',
-    composerBg: '#081C56',
-    composerBorder: 'rgba(255, 255, 255, 0.25)',
-  },
-  obsidian: {
-    label: 'Dark',
-    swatch: '#0F172A',
-    shellBg: '#0F172A',
-    shellBorder: 'rgba(148, 163, 184, 0.22)',
-    titlebarBg: '#0B1120',
-    sidebarBg: '#0B1120',
-    sidebarBorder: '#1E293B',
-    textPrimary: '#F8FAFC',
-    textSecondary: '#CBD5E1',
-    textMuted: '#94A3B8',
-    subtleBg: '#1E293B',
-    selectedBg: 'rgba(22, 93, 255, 0.28)',
-    selectedText: '#93C5FD',
-    cardBg: '#111827',
-    cardBorder: '#1E293B',
-    composerBg: '#111827',
-    composerBorder: '#334155',
-  },
 };
 
 const USER_BENEFITS_MARQUEE = [
@@ -230,7 +192,6 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
   const targetTiltRef = useRef({ rx: 0, ry: 0, lift: 0 });
   const currentTiltRef = useRef({ rx: 0, ry: 0, lift: 0 });
 
-  const [surface, setSurface] = useState<PanelSurface>('light');
   const [activeNav, setActiveNav] = useState<'Search' | 'Tasks' | 'Addons' | 'Backups' | 'Settings'>('Tasks');
   const [activeFolder, setActiveFolder] = useState<'website-project' | 'daily-notes'>('website-project');
   const [centerView, setCenterView] = useState<CenterView>('execution');
@@ -245,7 +206,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
   const [steps, setSteps] = useState<ActionStepItem[]>(DEFAULT_STEPS);
   const [runState, setRunState] = useState<'completed' | 'running'>('completed');
 
-  const theme = SURFACE_THEMES[surface];
+  const theme = SURFACE_THEMES.light;
 
   useEffect(() => {
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -509,9 +470,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
               backgroundColor: theme.titlebarBg,
               borderColor: theme.sidebarBorder,
               backgroundImage:
-                surface === 'light'
-                  ? 'radial-gradient(45% 180% at 52% 0%, rgba(22, 163, 74, 0.08), rgba(22, 93, 255, 0.06) 50%, transparent 100%)'
-                  : undefined,
+                'radial-gradient(45% 180% at 52% 0%, rgba(22, 163, 74, 0.08), rgba(22, 93, 255, 0.06) 50%, transparent 100%)',
             }}
             className="flex h-[3.2rem] shrink-0 items-center justify-between border-b px-[1.2rem]"
           >
@@ -526,54 +485,6 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
             </div>
 
             <div className="flex items-center gap-[1rem]">
-              <div
-                role="group"
-                aria-label="Preview panel color theme"
-                style={{
-                  borderColor: theme.cardBorder,
-                  backgroundColor: surface === 'light' ? '#F2F3F5' : 'rgba(255,255,255,0.08)',
-                }}
-                className="inline-flex items-center gap-[0.25rem] rounded-full border p-[0.2rem]"
-              >
-                {(['light', 'cobalt', 'obsidian'] as PanelSurface[]).map((mode) => {
-                  const isSelected = surface === mode;
-                  const cfg = SURFACE_THEMES[mode];
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => setSurface(mode)}
-                      style={{
-                        backgroundColor: isSelected
-                          ? surface === 'light'
-                            ? '#FFFFFF'
-                            : '#165DFF'
-                          : 'transparent',
-                        color: isSelected
-                          ? surface === 'light'
-                            ? '#111827'
-                            : '#FFFFFF'
-                          : theme.textMuted,
-                      }}
-                      className={`inline-flex items-center gap-[0.35rem] rounded-full px-[0.75rem] py-[0.18rem] text-[1rem] font-medium transition-colors ${
-                        isSelected && surface === 'light' ? 'border border-[#D0D4DC] shadow-2xs' : ''
-                      }`}
-                    >
-                      <span
-                        style={{
-                          backgroundColor: cfg.swatch,
-                          borderColor: mode === 'light' ? '#D0D4DC' : 'rgba(255,255,255,0.45)',
-                        }}
-                        className="h-[0.75rem] w-[0.75rem] rounded-full border"
-                        aria-hidden="true"
-                      />
-                      <span className="max-[560px]:hidden">{cfg.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
               <div
                 aria-hidden="true"
                 style={{ color: theme.textMuted }}
@@ -608,7 +519,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
                 }}
                 style={{
                   borderColor: theme.composerBorder,
-                  backgroundColor: surface === 'light' ? '#FFFFFF' : theme.subtleBg,
+                  backgroundColor: '#FFFFFF',
                   color: theme.textPrimary,
                 }}
                 className="flex w-full items-center gap-[0.6rem] rounded-[6px] border px-[0.9rem] py-[0.52rem] text-[1.15rem] font-medium transition-opacity hover:opacity-90"
@@ -962,15 +873,11 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
                         backgroundColor:
                           runState === 'running'
                             ? theme.selectedBg
-                            : surface === 'light'
-                              ? '#F0FDF4'
-                              : 'rgba(22, 163, 74, 0.16)',
+                            : '#F0FDF4',
                         color:
                           runState === 'running'
                             ? theme.selectedText
-                            : surface === 'light'
-                              ? '#15803D'
-                              : '#86EFAC',
+                            : '#15803D',
                       }}
                       className="inline-flex w-full items-center gap-[0.55rem] rounded-[6px] px-[1rem] py-[0.48rem] text-[1.08rem] font-medium"
                     >
@@ -1117,7 +1024,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
 
                       <div
                         style={{
-                          backgroundColor: surface === 'light' ? '#F8FAFF' : theme.cardBg,
+                          backgroundColor: '#F8FAFF',
                           boxShadow: 'inset 0 0 0 2px rgba(22, 93, 255, 0.55)',
                         }}
                         className="relative flex flex-1 flex-col justify-between rounded-[6px] p-[1.1rem]"
