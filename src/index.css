@@ -19,6 +19,17 @@
   --kryth-ink-secondary: #454d5f;
 }
 
+html.dark {
+  --kryth-surface: #0f172a;
+  --kryth-sidebar: #0b1222;
+  --kryth-subtle: #111827;
+  --kryth-border: #1e293b;
+  --kryth-ink: #f8fafc;
+  --kryth-ink-secondary: #94a3b8;
+  background-color: var(--kryth-surface);
+  color: var(--kryth-ink);
+}
+
 @layer base {
   html {
     font-size: clamp(7.5px, calc(100vw / 144), 11.5px);

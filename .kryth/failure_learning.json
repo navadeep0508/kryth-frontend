@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-24T22:34:59.296500+00:00",
+  "lessons": [
+    {
+      "lesson_id": "2e0b45f57f9b",
+      "timestamp": "2026-12-24T22:19:20.950775+00:00",
+      "last_seen_at": "2026-12-24T22:19:37.064919+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "bash",
+      "operation_key": "af57229ec3b9e6298152",
+      "failure_category": "shell",
+      "root_cause": "",
+      "failed_operation": {
+        "tool_name": "bash",
+        "params": {
+          "command": "npm run build 2>&1",
+          "timeout": 120,
+          "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev"
+        },
+        "error": "\n> kryth-dev@0.0.0 build\n> tsc -b && vite build\n\nsrc/App.tsx(1,30): error TS2305: Module '\"lucide-react\"' has no exported member 'useEffect'.\nsrc/App.tsx(1,41): error TS2305: Module '\"lucide-react\"' has no exported member 'useState'.\nExit code: 1"
+      },
+      "corrective_action": "Verify the command exists and the path is correct. Check shell type and working directory.",
+      "verification_result": "observed: operation succeeded after correction",
+      "regression_test": "pending: add a regression test reproducing this bash failure",
+      "resolved": true,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "d062d02cbdab",
+      "timestamp": "2026-12-24T22:19:24.314733+00:00",
+      "last_seen_at": "2026-12-24T22:19:24.314733+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "edit",
+      "operation_key": "4b424b66f01e39a0698d",
+      "failure_category": "STALE_RESOURCE",
+      "root_cause": "old_string not found in C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx.",
+      "failed_operation": {
+        "tool_name": "edit",
+        "params": {
+          "path": "src/App.tsx",
+          "old_string": "import { Moon, Sun, useEffect, useState } from 'lucide-react';",
+          "new_string": "import { ArrowUp, Moon, Sun } from 'lucide-react';\nimport { useEffect, useState } from 'react';"
+        },
+        "error": "old_string not found in C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx.\n\nPossible similar lines:\n  Line 1: import { ArrowUp, Moon, Sun, useEffect, useState } from 'lucide-react';\n  Line 2: import { DocsPage } from './components/DocsPage';\n  Line 3: import { DownloadSection } from './components/DownloadSection';\n\nMake sure old_string matches exactly (including whitespace and indentation)."
+      },
+      "corrective_action": "Re-read the current file or resource state before constructing a corrected operation.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this edit failure",
+      "resolved": false,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "e860d222b9a5",
+      "timestamp": "2026-12-24T22:19:51.096368+00:00",
+      "last_seen_at": "2026-12-24T22:19:51.096368+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "bash",
+      "operation_key": "9f2012f1328eff437e39",
+      "failure_category": "SHELL_MISMATCH",
+      "root_cause": "SHELL_MISMATCH: The token '&&' is not a valid statement separator in this version of PowerShell. Use ';' (or 'if ($?) { ... }' for conditional chaining), or pass 'cwd' instead of 'cd <dir> && ...'.",
+      "failed_operation": {
+        "tool_name": "bash",
+        "params": {
+          "command": "npm run build 2>&1 && npm run lint 2>&1",
+          "timeout": 120,
+          "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev"
+        },
+        "error": "SHELL_MISMATCH: The token '&&' is not a valid statement separator in this version of PowerShell. Use ';' (or 'if ($?) { ... }' for conditional chaining), or pass 'cwd' instead of 'cd <dir> && ...'."
+      },
+      "corrective_action": "Use the pinned shell's syntax or explicitly configure the requested shell.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this bash failure",
+      "resolved": false,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "7f9f6e3aea49",
+      "timestamp": "2026-12-24T22:25:37.794772+00:00",
+      "last_seen_at": "2026-12-24T22:25:37.794772+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "agent",
+      "operation_key": "e3901859278b922f2989",
+      "failure_category": "unknown",
+      "root_cause": "Post-write verification failed. The turn cannot finish yet.",
+      "failed_operation": {
+        "tool_name": "agent",
+        "params": {
+          "verification_failed": true,
+          "halting": true,
+          "attempts": 2,
+          "checks": [
+            "tsc",
+            "dom-audit"
+          ]
+        },
+        "error": "Post-write verification failed. The turn cannot finish yet.\n\n[main-no-padding] `<main>` has zero horizontal padding (left=0px, right=0px). Use `<main className=\"max-w-7xl mx-auto px-6 py-8\">`.\n\nFix these errors, then run the check again. Do not finish the turn while a compiler, linter, layout or placeholder error remains.\n\nHalted: the same failure repeated, so retrying without a new approach would loop."
+      },
+      "corrective_action": "Review the error message and stack trace. Check logs for additional context.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this agent failure",
+      "resolved": false,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "2de10ed530a6",
+      "timestamp": "2026-12-24T22:33:48.058904+00:00",
+      "last_seen_at": "2026-12-24T22:33:48.058904+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "edit",
+      "operation_key": "cfeee4b7ac1a77e3b684",
+      "failure_category": "unknown",
+      "root_cause": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\index.css has not been read in this session. Call `read` on it first, then copy `old_string` exactly from that output. Do not rewrite the whole file to work around this.",
+      "failed_operation": {
+        "tool_name": "edit",
+        "params": {
+          "path": "src/index.css",
+          "old_string": "html.dark {\n  --kryth-surface: #0f172a;\n  --kryth-sidebar: #0b1222;\n  --kryth-subtle: #111827;\n  --kryth-border: #1e293b;\n  --kryth-ink: #f8fafc;\n  --kryth-ink-secondary: #94a3b8;\n  background-color: var(--kryth-surface);\n  color: var(--kryth-ink);\n}",
+          "new_string": ""
+        },
+        "error": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\index.css has not been read in this session. Call `read` on it first, then copy `old_string` exactly from that output. Do not rewrite the whole file to work around this."
+      },
+      "corrective_action": "Review the error message and stack trace. Check logs for additional context.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this edit failure",
+      "resolved": false,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "40c6e7f1e378",
+      "timestamp": "2026-12-24T22:34:11.897376+00:00",
+      "last_seen_at": "2026-12-24T22:34:11.897376+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "write",
+      "operation_key": "540315c47b1fd0548ab9",
+      "failure_category": "unknown",
+      "root_cause": "Code integrity check failed: File already exists: C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx. Overwrite not allowed.",
+      "failed_operation": {
+        "tool_name": "write",
+        "params": {
+          "path": "src/App.tsx",
+          "content": "import { ArrowUp } from 'lucide-react';\nimport { useEffect, useState } from 'react';\nimport { DocsPage } from './components/DocsPage';\nimport { DownloadSection } from './components/DownloadSection';\nimport { FaqSection } from './components/FaqSection';\nimport { FooterSection } from './components/FooterSection';\nimport { HeroSection } from './components/HeroSection';\nimport { UseCasesSection } from './components/UseCasesSection';\n\ntype PageRoute = 'home' | 'docs';\n\nfunction detectRoute(): PageRoute {\n  if (typeof window === 'undefined') return 'home';\n  const path = window.location.pathname.toLowerCase();\n  const hash = window.location.hash.toLowerCase();\n  if (path === '/docs' || path.startsWith('/docs/') || hash.startsWith('#/docs')) {\n    return 'docs';\n  }\n  return 'home';\n}\n\nexport function App() {\n  const [route, setRoute] = useState<PageRoute>(detectRoute);\n\n  useEffect(() => {\n    const onPopState = () => {\n      setRoute(detectRoute());\n    };\n    window.addEventListener('popstate', onPopState);\n    window.addEventListener('hashchange', onPopState);\n    return () => {\n      window.removeEventListener('popstate', onPopState);\n      window.removeEventListener('hashchange', onPopState);\n    };\n  }, []);\n\n  const openDocs = () => {\n    window.history.pushState({}, '', '/docs');\n    setRoute('docs');\n    window.scrollTo({ top: 0, behavior: 'auto' });\n  };\n\n  const openHome = (sectionHash?: string) => {\n    window.history.pushState({}, '', sectionHash ? `/${sectionHash}` : '/');\n    setRoute('home');\n    if (sectionHash) {\n      window.setTimeout(() => {\n        const el = document.querySelector(sectionHash);\n        el?.scrollIntoView({ behavior: 'smooth' });\n      }, 40);\n    } else {\n      window.scrollTo({ top: 0, behavior: 'auto' });\n    }\n  };\n\n  if (route === 'docs') {\n    return (\n      <div className=\"min-h-screen bg-[#F5F5F7] text-[#111827]\">\n        <a\n          href=\"#main-content\"\n          className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n        >\n          Skip to main content\n        </a>\n        <DocsPage\n          onBackHome={() => openHome()}\n          onJumpToDownload={() => openHome('#download')}\n        />\n        <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />\n        <BackToTop />\n      </div>\n    );\n  }\n\n  return (\n    <div className=\"min-h-screen bg-white text-[#111827]\">\n      <a\n        href=\"#main-content\"\n        className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n      >\n        Skip to main content\n      </a>\n      <main id=\"main-content\">\n        <HeroSection onOpenDocs={openDocs} />\n        <UseCasesSection />\n        <DownloadSection onOpenDocs={openDocs} />\n        <FaqSection />\n      </main>\n      <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />\n      <BackToTop />\n    </div>\n  );\n}\n\nfunction BackToTop() {\n  return (\n    <button\n      type=\"button\"\n      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}\n      aria-label=\"Back to top\"\n      className=\"fixed bottom-6 right-20 z-[100] h-[3.6rem] w-[3.6rem] rounded-full border border-[#E5E6EB] bg-white px-[1rem] text-[#111827] transition-colors hover:bg-[#F5F5F7]\"\n    >\n      <ArrowUp className=\"h-[1.5rem] w-[1.5rem]\" aria-hidden=\"true\" />\n    </button>\n  );\n}\n\nexport default App;\n"
+        },
+        "error": "Code integrity check failed: File already exists: C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx. Overwrite not allowed."
+      },
+      "corrective_action": "Review the error message and stack trace. Check logs for additional context.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this write failure",
+      "resolved": false,
+      "occurrence_count": 1
+    },
+    {
+      "lesson_id": "8649c6598120",
+      "timestamp": "2026-12-24T22:34:59.296303+00:00",
+      "last_seen_at": "2026-12-24T22:34:59.296303+00:00",
+      "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "task_id": null,
+      "tool_name": "edit",
+      "operation_key": "597e2cc55011b37427b5",
+      "failure_category": "STALE_RESOURCE",
+      "root_cause": "old_string not found in C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx.",
+      "failed_operation": {
+        "tool_name": "edit",
+        "params": {
+          "path": "src/App.tsx",
+          "old_string": "import { ArrowUp } from 'lucide-react';\nimport { useEffect, useState } from 'react';\nimport { DocsPage } from './components/DocsPage';\nimport { DownloadSection } from './components/DownloadSection';\nimport { FaqSection } from './components/FaqSection';\nimport { FooterSection } from './components/FooterSection';\nimport { HeroSection } from './components/HeroSection';\nimport { UseCasesSection } from './components/UseCasesSection';\n\ntype PageRoute = 'home' | 'docs';\n\nfunction detectRoute(): PageRoute {\n  if (typeof window === 'undefined') return 'home';\n  const path = window.location.pathname.toLowerCase();\n  const hash = window.location.hash.toLowerCase();\n  if (path === '/docs' || path.startsWith('/docs/') || hash.startsWith('#/docs')) {\n    return 'docs';\n  }\n  return 'home';\n}\n\nfunction getSavedTheme(): 'light' | 'dark' {\n  if (typeof window === 'undefined') return 'light';\n  const saved = localStorage.getItem('kryth-theme');\n  return (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) ? 'dark' : 'light';\n}\n\nfunction applyTheme(theme: 'light' | 'dark') {\n  if (typeof document === 'undefined') return;\n  if (theme === 'dark') {\n    document.documentElement.classList.add('dark');\n  } else {\n    document.documentElement.classList.remove('dark');\n  }\n}\n\nexport function App() {\n  const [route, setRoute] = useState<PageRoute>(detectRoute);\n  const [theme, setTheme] = useState<'light' | 'dark'>(getSavedTheme);\n\n  useEffect(() => {\n    applyTheme(theme);\n  }, [theme]);\n\n  const toggleTheme = () => {\n    const next = theme === 'light' ? 'dark' : 'light';\n    setTheme(next);\n    applyTheme(next);\n    localStorage.setItem('kryth-theme', next);\n  };\n\n  useEffect(() => {\n    const onPopState = () => {\n      setRoute(detectRoute());\n    };\n    window.addEventListener('popstate', onPopState);\n    window.addEventListener('hashchange', onPopState);\n    return () => {\n      window.removeEventListener('popstate', onPopState);\n      window.removeEventListener('hashchange', onPopState);\n    };\n  }, []);\n\n  const openDocs = () => {\n    window.history.pushState({}, '', '/docs');\n    setRoute('docs');\n    window.scrollTo({ top: 0, behavior: 'auto' });\n  };\n\n  const openHome = (sectionHash?: string) => {\n    window.history.pushState({}, '', sectionHash ? `/${sectionHash}` : '/');\n    setRoute('home');\n    if (sectionHash) {\n      window.setTimeout(() => {\n        const el = document.querySelector(sectionHash);\n        el?.scrollIntoView({ behavior: 'smooth' });\n      }, 40);\n    } else {\n      window.scrollTo({ top: 0, behavior: 'auto' });\n    }\n  };\n\n  const rootClasses = theme === 'dark' ? 'min-h-screen bg-zinc-950 text-zinc-100' : 'min-h-screen bg-white text-[#111827]';\n\n  if (route === 'docs') {\n    return (\n      <div className={theme === 'dark' ? 'min-h-screen bg-zinc-900 text-zinc-100' : 'min-h-screen bg-[#F5F5F7] text-[#111827]'}>\n        <a\n          href=\"#main-content\"\n          className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n        >\n          Skip to main content\n        </a>\n        <DocsPage\n          onBackHome={() => openHome()}\n          onJumpToDownload={() => openHome('#download')}\n        />\n        <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />\n        <ThemeToggle onToggle={toggleTheme} theme={theme} />\n        <BackToTop />\n      </div>\n    );\n  }\n\n  return (\n    <div className={rootClasses}>\n      <a\n        href=\"#main-content\"\n        className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n      >\n        Skip to main content\n      </a>\n      <main id=\"main-content\">\n        <HeroSection onOpenDocs={openDocs} />\n        <UseCasesSection />\n        <DownloadSection...[truncated]",
+          "new_string": "import { ArrowUp } from 'lucide-react';\nimport { useEffect, useState } from 'react';\nimport { DocsPage } from './components/DocsPage';\nimport { DownloadSection } from './components/DownloadSection';\nimport { FaqSection } from './components/FaqSection';\nimport { FooterSection } from './components/FooterSection';\nimport { HeroSection } from './components/HeroSection';\nimport { UseCasesSection } from './components/UseCasesSection';\n\ntype PageRoute = 'home' | 'docs';\n\nfunction detectRoute(): PageRoute {\n  if (typeof window === 'undefined') return 'home';\n  const path = window.location.pathname.toLowerCase();\n  const hash = window.location.hash.toLowerCase();\n  if (path === '/docs' || path.startsWith('/docs/') || hash.startsWith('#/docs')) {\n    return 'docs';\n  }\n  return 'home';\n}\n\nexport function App() {\n  const [route, setRoute] = useState<PageRoute>(detectRoute);\n\n  useEffect(() => {\n    const onPopState = () => {\n      setRoute(detectRoute());\n    };\n    window.addEventListener('popstate', onPopState);\n    window.addEventListener('hashchange', onPopState);\n    return () => {\n      window.removeEventListener('popstate', onPopState);\n      window.removeEventListener('hashchange', onPopState);\n    };\n  }, []);\n\n  const openDocs = () => {\n    window.history.pushState({}, '', '/docs');\n    setRoute('docs');\n    window.scrollTo({ top: 0, behavior: 'auto' });\n  };\n\n  const openHome = (sectionHash?: string) => {\n    window.history.pushState({}, '', sectionHash ? `/${sectionHash}` : '/');\n    setRoute('home');\n    if (sectionHash) {\n      window.setTimeout(() => {\n        const el = document.querySelector(sectionHash);\n        el?.scrollIntoView({ behavior: 'smooth' });\n      }, 40);\n    } else {\n      window.scrollTo({ top: 0, behavior: 'auto' });\n    }\n  };\n\n  if (route === 'docs') {\n    return (\n      <div className=\"min-h-screen bg-[#F5F5F7] text-[#111827]\">\n        <a\n          href=\"#main-content\"\n          className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n        >\n          Skip to main content\n        </a>\n        <DocsPage\n          onBackHome={() => openHome()}\n          onJumpToDownload={() => openHome('#download')}\n        />\n        <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />\n        <BackToTop />\n      </div>\n    );\n  }\n\n  return (\n    <div className=\"min-h-screen bg-white text-[#111827]\">\n      <a\n        href=\"#main-content\"\n        className=\"sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white\"\n      >\n        Skip to main content\n      </a>\n      <main id=\"main-content\">\n        <HeroSection onOpenDocs={openDocs} />\n        <UseCasesSection />\n        <DownloadSection onOpenDocs={openDocs} />\n        <FaqSection />\n      </main>\n      <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />\n      <BackToTop />\n    </div>\n  );\n}\n\nfunction BackToTop() {\n  return (\n    <button\n      type=\"button\"\n      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}\n      aria-label=\"Back to top\"\n      className=\"fixed bottom-6 right-20 z-[100] h-[3.6rem] w-[3.6rem] rounded-full border border-[#E5E6EB] bg-white px-[1rem] text-[#111827] transition-colors hover:bg-[#F5F5F7]\"\n    >\n      <ArrowUp className=\"h-[1.5rem] w-[1.5rem]\" aria-hidden=\"true\" />\n    </button>\n  );\n}\n\nexport default App;"
+        },
+        "error": "old_string not found in C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx.\n\nClosest match: C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx:1-156 (99% similar). Copy this snippet exactly:\n\n     1|import { ArrowUp, Moon, Sun } from 'lucide-react';\n     2|import { useEffect, useState } from 'react';\n     3|import { DocsPage } from './components/DocsPage';\n     4|import { DownloadSection } from './components/DownloadSection';\n     5|import { FaqSection } from './components/FaqSection';\n     6|import { FooterSection } from './components/FooterSection';\n     7|import { HeroSection } from './components/HeroSection';\n     8|import { UseCasesSection } from './components/UseCasesSection';\n     9|\n    10|type PageRoute = 'home' | 'docs';\n    11|\n    12|function detectRoute(): PageRoute {\n    13|  if (typeof window === 'undefined') return 'home';\n    14|  const path = window.location.pathname.toLowerCase();\n    15|  const hash = window.location.hash.toLowerCase();\n    16|  if ("
+      },
+      "corrective_action": "Re-read the current file or resource state before constructing a corrected operation.",
+      "verification_result": "pending",
+      "regression_test": "pending: add a regression test reproducing this edit failure",
+      "resolved": false,
+      "occurrence_count": 1
+    }
+  ]
+}

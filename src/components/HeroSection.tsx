@@ -615,11 +615,10 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
                   setActiveNav('Tasks');
                 }}
                 style={{
-                  borderColor: theme.composerBorder,
-                  backgroundColor: '#FFFFFF',
-                  color: theme.textPrimary,
+                  backgroundColor: theme.selectedBg,
+                  color: theme.selectedText,
                 }}
-                className="flex w-full items-center gap-[0.6rem] rounded-[6px] border px-[0.9rem] py-[0.52rem] text-[1.15rem] font-medium transition-opacity hover:opacity-90"
+                className="flex w-full items-center gap-[0.6rem] rounded-[6px] px-[0.9rem] py-[0.52rem] text-[1.15rem] font-medium transition-colors hover:opacity-90"
               >
                 <Plus className="h-[1.25rem] w-[1.25rem]" aria-hidden="true" />
                 <span>New Task</span>
@@ -645,7 +644,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
                         backgroundColor: selected ? theme.selectedBg : 'transparent',
                         color: selected ? theme.selectedText : theme.textSecondary,
                       }}
-                      className="flex w-full items-center gap-[0.7rem] rounded-[6px] px-[0.75rem] py-[0.45rem] text-left font-medium transition-colors"
+                      className="flex w-full items-center gap-[0.7rem] rounded-[6px] px-[0.75rem] py-[0.45rem] text-left font-medium transition-colors hover:bg-white/10 dark:hover:bg-white/5"
                     >
                       <Icon className="h-[1.25rem] w-[1.25rem] shrink-0" strokeWidth={1.75} aria-hidden="true" />
                       <span className="truncate">{label}</span>
@@ -729,7 +728,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
                     backgroundColor: centerView === 'settings' ? theme.selectedBg : 'transparent',
                     color: centerView === 'settings' ? theme.selectedText : theme.textSecondary,
                   }}
-                  className="flex w-full items-center gap-[0.65rem] rounded-[6px] px-[0.75rem] py-[0.4rem] text-left text-[1.12rem] font-medium"
+                  className="flex w-full items-center gap-[0.65rem] rounded-[6px] px-[0.75rem] py-[0.4rem] text-left text-[1.12rem] font-medium text-[#6B7280] dark:text-zinc-400 hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
                 >
                   <Settings className="h-[1.2rem] w-[1.2rem] shrink-0" aria-hidden="true" />
                   <span>Settings</span>

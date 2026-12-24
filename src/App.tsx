@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
 import { DocsPage } from './components/DocsPage';
 import { DownloadSection } from './components/DownloadSection';
 import { FaqSection } from './components/FaqSection';
@@ -20,6 +21,15 @@ function detectRoute(): PageRoute {
 
 export function App() {
   const [route, setRoute] = useState<PageRoute>(detectRoute);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 200);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {
@@ -52,6 +62,8 @@ export function App() {
     }
   };
 
+  const rootClasses = 'min-h-screen bg-white text-[#111827]';
+
   if (route === 'docs') {
     return (
       <div className="min-h-screen bg-[#F5F5F7] text-[#111827]">
@@ -66,12 +78,13 @@ export function App() {
           onJumpToDownload={() => openHome('#download')}
         />
         <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />
+        <BackToTop visible={scrolled} />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#111827]">
+    <div className={rootClasses}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-[#0B0B0F] focus:px-5 focus:py-2.5 focus:text-[1.3rem] focus:font-medium focus:text-white"
@@ -85,7 +98,25 @@ export function App() {
         <FaqSection />
       </main>
       <FooterSection onOpenDocs={openDocs} onNavigateHome={openHome} />
+      <BackToTop visible={scrolled} />
     </div>
+  );
+}
+
+function BackToTop({ visible }: { visible: boolean }) {
+  const handleClick = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label="Back to top"
+      className={`fixed bottom-6 right-20 z-[100] h-[3.6rem] w-[3.6rem] rounded-full border border-[#E5E6EB] bg-white px-[1rem] text-[#111827] transition-colors hover:bg-[#F5F5F7] transition-opacity duration-300 ${visible ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+    >
+      <ArrowUp className="h-[1.5rem] w-[1.5rem]" aria-hidden="true" />
+    </button>
   );
 }
 

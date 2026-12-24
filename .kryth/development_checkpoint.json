@@ -1,0 +1,164 @@
+{
+  "workspace": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+  "current_project": "kryth-dev",
+  "current_phase": "repository_inspection",
+  "current_task": null,
+  "phases": {
+    "repository_inspection": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "architecture_analysis": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "backend_development": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "frontend_development": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "integration": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "testing": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "security_review": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    },
+    "deployment_preparation": {
+      "planned": [],
+      "completed": [],
+      "failed": [],
+      "verification_results": [],
+      "pending": []
+    }
+  },
+  "benchmark_phases": {},
+  "files_changed": [
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\index.html",
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\public\\sitemap.xml",
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\public\\robots.txt",
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\index.css",
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\App.tsx",
+    "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev\\src\\components\\HeroSection.tsx"
+  ],
+  "commands_executed": [
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 1,
+      "at": "2026-12-24T22:19:20.932136+00:00"
+    },
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:19:37.049249+00:00"
+    },
+    {
+      "command": "npm run lint 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:19:41.481589+00:00"
+    },
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:19:56.125520+00:00"
+    },
+    {
+      "command": "npm run lint 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:25:02.942720+00:00"
+    },
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:25:27.708470+00:00"
+    },
+    {
+      "command": "npm run lint 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:25:32.094831+00:00"
+    },
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:35:39.644681+00:00"
+    },
+    {
+      "command": "npm run lint 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:35:44.336414+00:00"
+    },
+    {
+      "command": "npm run build 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:36:09.152963+00:00"
+    },
+    {
+      "command": "npm run lint 2>&1",
+      "cwd": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev",
+      "exit_code": 0,
+      "at": "2026-12-24T22:36:12.217043+00:00"
+    }
+  ],
+  "last_successful_verification": null,
+  "last_error": {
+    "task": "KRYTH Website (kryth.vercel.app) — UI/UX & SEO Report Overview URL: https://kryth.vercel.app/ Title: KRYTH — Native Windows AI Workspace Viewport inspected: 646×736 px (mobile), document height ~4459 px (long single-page) DOM: 80 elements, 25 DOM nodes extracted, healthy DOM (no cross-origin iframes, no canvas issues) UI/UX Findings Structure Observed Copy TSV Copy CSV Copy Section Elements Hea...",
+    "error": "Command exited with code 1",
+    "at": "2026-12-24T22:19:20.932151+00:00"
+  },
+  "recovery_instructions": null,
+  "task_checkpoint": {
+    "task_id": "dd0aad70-6a60-49e6-a839-c79aad414348",
+    "description": "remove that teem changeing",
+    "status": "completed",
+    "current_phase": "repository_inspection",
+    "steps": [],
+    "completed_steps": [],
+    "pending_steps": [],
+    "failed_steps": [],
+    "last_verified_state": null,
+    "recovery_information": "Completed."
+  },
+  "current_task_id": null,
+  "checkpointed_at": "2026-12-24T23:02:32.265905+00:00",
+  "project_type": "vite",
+  "workspace_root": "C:\\Users\\navadeep\\Documents\\projects\\kryth-dev"
+}
