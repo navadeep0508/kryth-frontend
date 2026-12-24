@@ -342,6 +342,33 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
         aria-hidden="true"
         className="fm-cloud-a pointer-events-none absolute top-[34rem] left-[18%] z-0 h-[12rem] w-[36rem] rounded-full bg-white/10 blur-3xl"
       />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-b pointer-events-none absolute top-[6rem] left-[30%] z-0 h-[9rem] w-[30rem] rounded-full bg-white/10 blur-3xl max-[560px]:hidden"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[26rem] right-[12%] z-0 h-[11rem] w-[34rem] rounded-full bg-white/12 blur-3xl max-[560px]:hidden"
+      />
+
+      {/* Distant layered misted mountain/meadow ridges on the horizon */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 260"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-x-0 bottom-[16rem] z-0 h-[22rem] w-full opacity-22"
+      >
+        <path
+          d="M0,190 C190,115 360,150 560,120 C760,90 930,145 1130,105 C1270,78 1370,115 1440,130 L1440,260 L0,260 Z"
+          fill="rgba(255, 255, 255, 0.28)"
+        />
+        <path
+          d="M0,215 C220,165 440,195 690,155 C940,115 1180,175 1440,150 L1440,260 L0,260 Z"
+          fill="rgba(220, 238, 255, 0.35)"
+        />
+      </svg>
+
+      {/* Subtle distant soaring birds in upper sky corners */}
       <svg
         aria-hidden="true"
         viewBox="0 0 120 40"
@@ -353,11 +380,13 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
       </svg>
       <svg
         aria-hidden="true"
-        viewBox="0 0 80 32"
+        viewBox="0 0 110 40"
         fill="none"
-        className="pointer-events-none absolute top-[15rem] right-[8rem] z-0 w-[6.5rem] opacity-22 max-[560px]:hidden"
+        className="pointer-events-none absolute top-[15rem] right-[7rem] z-0 w-[8.5rem] opacity-22 max-[560px]:hidden"
       >
         <path d="M12 18 Q18 11 24 18 Q30 11 36 18" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M58 26 Q63 20 68 26 Q73 20 78 26" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M82 14 Q86 9 90 14 Q94 9 98 14" stroke="white" strokeWidth="1.1" strokeLinecap="round" />
       </svg>
       <div
         aria-hidden="true"
@@ -367,28 +396,86 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[28rem]"
       />
 
-      {/* Breeze-carried pink blossom petals & warm pollen motes over the grass horizon */}
+      {/* Breeze-carried pink blossom petals, green leaves, dandelion wisps, sun motes & butterflies */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-25 overflow-hidden">
+        {/* Pink petals & sunlit leaves */}
         <span
           style={{ animationDelay: '0s' }}
-          className="fm-petal-a absolute bottom-[22rem] left-[8%] h-[0.7rem] w-[1.15rem] rounded-full bg-[#FBCFE8]/80 blur-[0.4px]"
+          className="fm-petal-a absolute bottom-[22rem] left-[8%] h-[0.7rem] w-[1.15rem] rounded-full bg-[#FBCFE8]/85 blur-[0.3px]"
         />
         <span
           style={{ animationDelay: '-5s' }}
-          className="fm-petal-b absolute bottom-[18rem] left-[28%] h-[0.55rem] w-[0.55rem] rounded-full bg-[#FEF9C3]/75 blur-[0.5px]"
+          className="fm-petal-b absolute bottom-[18rem] left-[28%] h-[0.55rem] w-[0.55rem] rounded-full bg-[#FEF9C3]/80 blur-[0.4px]"
         />
         <span
           style={{ animationDelay: '-9s' }}
-          className="fm-petal-a absolute bottom-[24rem] left-[48%] h-[0.65rem] w-[1.05rem] rounded-full bg-[#FBCFE8]/75 blur-[0.4px]"
+          className="fm-petal-a absolute bottom-[24rem] left-[48%] h-[0.65rem] w-[1.05rem] rounded-full bg-[#FBCFE8]/78 blur-[0.3px]"
         />
         <span
           style={{ animationDelay: '-3s' }}
-          className="fm-petal-b absolute bottom-[16rem] left-[66%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/80 blur-[0.4px]"
+          className="fm-petal-b absolute bottom-[16rem] left-[66%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/85 blur-[0.3px]"
         />
         <span
           style={{ animationDelay: '-12s' }}
-          className="fm-petal-a absolute bottom-[20rem] left-[78%] h-[0.6rem] w-[1rem] rounded-full bg-[#F9A8D4]/75 blur-[0.4px]"
+          className="fm-petal-a absolute bottom-[20rem] left-[78%] h-[0.6rem] w-[1rem] rounded-full bg-[#F9A8D4]/80 blur-[0.3px]"
         />
+        <span
+          style={{ animationDelay: '-7s' }}
+          className="fm-petal-b absolute bottom-[27rem] left-[16%] h-[0.55rem] w-[1.1rem] rounded-[50%_0_50%_0] bg-[#BBF7D0]/75 blur-[0.2px]"
+        />
+        <span
+          style={{ animationDelay: '-14s' }}
+          className="fm-petal-a absolute bottom-[25rem] left-[84%] h-[0.55rem] w-[1.05rem] rounded-[50%_0_50%_0] bg-[#BBF7D0]/70 blur-[0.2px]"
+        />
+
+        {/* Dandelion seed wisps rising on the breeze */}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          style={{ animationDelay: '-2s' }}
+          className="fm-seed absolute bottom-[20rem] left-[12%] h-[1.8rem] w-[1.8rem] opacity-75 max-[560px]:hidden"
+        >
+          <path d="M12 10 V22 M12 10 L7 5 M12 10 L17 5 M12 10 L12 4 M12 10 L6 9 M12 10 L18 9" stroke="rgba(255,255,255,0.85)" strokeWidth="1.1" strokeLinecap="round" />
+        </svg>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          style={{ animationDelay: '-11s' }}
+          className="fm-seed absolute bottom-[19rem] right-[18%] h-[1.5rem] w-[1.5rem] opacity-70 max-[560px]:hidden"
+        >
+          <path d="M12 10 V21 M12 10 L8 6 M12 10 L16 6 M12 10 L12 5" stroke="rgba(255,255,255,0.8)" strokeWidth="1.1" strokeLinecap="round" />
+        </svg>
+
+        {/* Warm sunlight dust motes twinkling above meadow */}
+        <span style={{ animationDelay: '0s' }} className="fm-mote absolute bottom-[28rem] left-[22%] h-[0.45rem] w-[0.45rem] rounded-full bg-[#FEF08A]/85" />
+        <span style={{ animationDelay: '-1.8s' }} className="fm-mote absolute bottom-[31rem] left-[72%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/85" />
+        <span style={{ animationDelay: '-3.1s' }} className="fm-mote absolute bottom-[25rem] left-[91%] h-[0.4rem] w-[0.4rem] rounded-full bg-[#FBCFE8]/90" />
+
+        {/* Two subtle fluttering butterflies on outer sky-meadow margins */}
+        <div
+          style={{ animationDelay: '-2s' }}
+          className="fm-butterfly absolute bottom-[34rem] left-[7%] opacity-85 max-[760px]:hidden"
+        >
+          <svg viewBox="0 0 28 24" fill="none" className="fm-wing h-[2rem] w-[2.3rem]">
+            <path d="M14 12 C9 4, 2 5, 4 12 C6 16, 11 15, 14 13 Z" fill="rgba(255, 240, 248, 0.9)" />
+            <path d="M14 12 C19 4, 26 5, 24 12 C22 16, 17 15, 14 13 Z" fill="rgba(255, 240, 248, 0.9)" />
+            <path d="M14 13 C10 15, 6 19, 9 21 C11 22, 13 18, 14 14 Z" fill="rgba(251, 207, 232, 0.85)" />
+            <path d="M14 13 C18 15, 22 19, 19 21 C17 22, 15 18, 14 14 Z" fill="rgba(251, 207, 232, 0.85)" />
+            <line x1="14" y1="8" x2="14" y2="18" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+        </div>
+        <div
+          style={{ animationDelay: '-9s' }}
+          className="fm-butterfly absolute bottom-[30rem] right-[8%] opacity-80 max-[760px]:hidden"
+        >
+          <svg viewBox="0 0 28 24" fill="none" className="fm-wing h-[1.7rem] w-[2rem]">
+            <path d="M14 12 C9 4, 2 5, 4 12 C6 16, 11 15, 14 13 Z" fill="rgba(254, 249, 195, 0.88)" />
+            <path d="M14 12 C19 4, 26 5, 24 12 C22 16, 17 15, 14 13 Z" fill="rgba(254, 249, 195, 0.88)" />
+            <path d="M14 13 C10 15, 6 19, 9 21 C11 22, 13 18, 14 14 Z" fill="rgba(255, 255, 255, 0.85)" />
+            <path d="M14 13 C18 15, 22 19, 19 21 C17 22, 15 18, 14 14 Z" fill="rgba(255, 255, 255, 0.85)" />
+            <line x1="14" y1="8" x2="14" y2="18" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
+          </svg>
+        </div>
       </div>
 
       {/* Simplified Top Navbar (6.6rem tall) */}

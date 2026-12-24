@@ -229,6 +229,78 @@
   animation: fm-petal-drift-b 21s linear infinite;
 }
 
+/* Gentle butterfly flight & wing flutter */
+@keyframes fm-butterfly-float {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  33% {
+    transform: translate3d(3.2rem, -2.4rem, 0) rotate(5deg);
+  }
+  66% {
+    transform: translate3d(5.8rem, -0.8rem, 0) rotate(-2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+}
+
+@keyframes fm-wing-flutter {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.45);
+  }
+}
+
+@keyframes fm-seed-rise {
+  0% {
+    transform: translate3d(0, 2rem, 0) rotate(0deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate3d(14rem, -12rem, 0) rotate(24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fm-mote-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.15);
+  }
+}
+
+.fm-butterfly {
+  animation: fm-butterfly-float 15s ease-in-out infinite;
+}
+
+.fm-wing {
+  transform-origin: center;
+  animation: fm-wing-flutter 0.55s ease-in-out infinite;
+}
+
+.fm-seed {
+  animation: fm-seed-rise 19s ease-out infinite;
+}
+
+.fm-mote {
+  animation: fm-mote-twinkle 4.5s ease-in-out infinite;
+}
+
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   .fm-rise,
@@ -237,7 +309,11 @@
   .fm-cloud-a,
   .fm-cloud-b,
   .fm-petal-a,
-  .fm-petal-b {
+  .fm-petal-b,
+  .fm-butterfly,
+  .fm-wing,
+  .fm-seed,
+  .fm-mote {
     animation: none !important;
   }
   html {
