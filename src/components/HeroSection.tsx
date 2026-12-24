@@ -1,77 +1,85 @@
-import { Download } from 'lucide-react';
-import heroStudioUrl from '../assets/hero-studio.jpg';
+import { useState } from 'react';
+import { ArrowDown, Download } from 'lucide-react';
+import { OPTICAL_FACETS, type OpticalFacetId } from '../data/opticalFacetsData';
 import { RELEASE } from '../data/releaseData';
+import { KrythOpticalStage } from './KrythOpticalStage';
 
 export function HeroSection() {
+  const [activeFacet, setActiveFacet] = useState<OpticalFacetId>('workspace');
+  const currentFacet = OPTICAL_FACETS.find((f) => f.id === activeFacet) ?? OPTICAL_FACETS[0];
+
   return (
     <section
       id="product"
-      className="relative overflow-hidden border-b border-[rgba(17,19,24,0.08)] bg-[#F7F8FA] pt-20 sm:pt-24"
+      className="relative flex min-h-[100svh] flex-col justify-between overflow-hidden border-b border-[rgba(15,19,26,0.08)] bg-[#F5F6FA] pt-24 pb-10 sm:pt-28 lg:pt-28 lg:pb-14"
     >
-      {/* Bespoke studio prism scene sitting on the right half with calm left & bottom space */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[560px] sm:h-[640px] lg:h-[700px]">
-        <img
-          src={heroStudioUrl}
-          alt=""
-          width={1920}
-          height={1080}
-          decoding="async"
-          fetchPriority="high"
-          className="h-full w-full object-cover object-[75%_38%] opacity-35 sm:opacity-55 lg:object-[72%_42%] lg:opacity-100"
-        />
-        {/* Seamless edge masks matching #F7F8FA studio ground */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#F7F8FA] via-[#F7F8FA]/80 to-transparent lg:via-[#F7F8FA]/40" />
-        <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#F7F8FA] to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#F7F8FA] via-[#F7F8FA]/80 to-transparent" />
-      </div>
-
-      <div className="hero-settle relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Text block sits cleanly on the calm open left half */}
-        <div className="max-w-xl pt-4 sm:pt-6">
-          <p className="font-mono text-xs text-[#5C6373]">
+      <div className="hero-settle relative mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 items-center gap-10 px-6 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-12">
+        {/* Left Spatial Typography Column — generous breathing room, light daylight editorial rhythm */}
+        <div className="flex flex-col justify-center lg:col-span-6 lg:py-8">
+          <p className="font-mono text-xs text-[#5C6678]">
             <span translate="no">Windows 10 &amp; 11 (x64)</span> · <span translate="no">{RELEASE.versionTag}</span> · {RELEASE.size}
           </p>
 
-          <h1 className="mt-4 font-display text-[38px] font-medium leading-[1.03] tracking-[-0.03em] text-[#111318] text-balance sm:text-[54px] lg:text-[64px]">
+          <h1 className="mt-5 font-display text-[40px] font-medium leading-[1.01] tracking-[-0.035em] text-[#0F131A] text-balance sm:text-[56px] lg:text-[68px]">
             One Windows workspace to build, browse, and verify
           </h1>
 
-          <p className="mt-5 max-w-[34rem] text-base leading-[1.6] text-[#434957] text-pretty sm:text-[18px]">
-            Ask in plain English. <span translate="no">KRYTH</span> reads your workspace, edits files with diffs, runs commands in <span translate="no">ConPTY</span>, drives an embedded <span translate="no">WebView2</span> browser, and verifies the result.
+          <p className="mt-6 max-w-[33rem] text-base leading-[1.65] text-[#475061] text-pretty sm:text-[18px]">
+            Ask in plain English. <span translate="no">KRYTH</span> inspects your repository, stages diffs, runs checks in <span translate="no">ConPTY</span>, drives an embedded <span translate="no">WebView2</span> browser, and verifies every change locally.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-3.5">
             <a
               href="#download"
-              className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#165DFF] px-5 text-sm font-medium text-white transition-[background-color,transform] duration-150 hover:bg-[#0E4FD8] active:scale-[0.98]"
+              className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-[#165DFF] px-6 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_28px_-10px_rgba(22,93,255,0.5)] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#0E4FD8] active:scale-[0.98]"
             >
               <Download className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
               <span>Download for Windows</span>
             </a>
             <a
               href="#workbench"
-              className="inline-flex h-11 items-center rounded-lg border border-[rgba(17,19,24,0.12)] bg-white/90 px-5 text-sm font-medium text-[#111318] backdrop-blur-xs transition-[background-color,border-color,transform] duration-150 hover:border-[rgba(17,19,24,0.2)] hover:bg-white active:scale-[0.98]"
+              className="inline-flex h-12 items-center rounded-xl border border-[rgba(15,19,26,0.1)] bg-white px-6 text-sm font-medium text-[#0F131A] shadow-[0_1px_2px_rgba(15,19,26,0.04)] transition-[background-color,border-color,transform] duration-150 hover:-translate-y-px hover:border-[rgba(15,19,26,0.2)] active:scale-[0.98]"
             >
-              Explore the workbench
+              Explore the space
             </a>
+          </div>
+
+          {/* Live active 3D subsystem focal telemetry */}
+          <div
+            aria-live="polite"
+            className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[rgba(15,19,26,0.08)] pt-6 text-xs text-[#475061]"
+          >
+            <span className="inline-flex items-center gap-2 font-medium text-[#0F131A]">
+              <span className="h-2 w-2 rounded-full bg-[#15803D]" aria-hidden="true" />
+              <span>{currentFacet.label}</span>
+            </span>
+            <span translate="no" className="font-mono text-[#5C6678]">
+              {currentFacet.spec}
+            </span>
           </div>
         </div>
 
-        {/* Real KRYTH desktop window rising cleanly from the bottom edge */}
-        <div className="mt-10 sm:mt-12">
-          <div className="overflow-hidden rounded-t-2xl border border-b-0 border-[rgba(17,19,24,0.1)] bg-white shadow-[0_20px_56px_-24px_rgba(17,19,24,0.18)]">
-            <img
-              src="/screenshots/home-workspace.png"
-              alt="KRYTH desktop application on Windows 11 showing the left project sidebar and What should we build prompt composer"
-              width={1920}
-              height={1120}
-              loading="eager"
-              fetchPriority="high"
-              decoding="async"
-              className="block w-full"
-            />
-          </div>
+        {/* Right Interactive Three.js 3D Optical Glass Monolith Stage */}
+        <div className="relative h-[380px] sm:h-[460px] lg:col-span-6 lg:h-[620px]">
+          <KrythOpticalStage activeFacet={activeFacet} onSelectFacet={setActiveFacet} />
+          {/* Feather the canvas edges gently into #F5F6FA studio ground */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(closest-side_at_50%_50%,transparent_72%,#F5F6FA_100%)]"
+          />
         </div>
+      </div>
+
+      {/* Spacious scroll prompt at lower fold */}
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 pt-4 text-xs text-[#5C6678] sm:px-8 lg:px-12">
+        <a
+          href="#workbench"
+          className="inline-flex items-center gap-2 py-1 font-medium text-[#475061] transition-colors hover:text-[#0F131A]"
+        >
+          <span>Scroll into workspace</span>
+          <ArrowDown className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+        </a>
+        <span className="hidden font-mono sm:inline">Zero telemetry · Windows Credential Manager</span>
       </div>
     </section>
   );
