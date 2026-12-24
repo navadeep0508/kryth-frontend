@@ -300,20 +300,39 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
       style={{
         background: 'linear-gradient(180deg, #165DFF 0%, #1553EE 76%, #1D5AF5 100%)',
       }}
-      className="relative h-[104rem] w-full overflow-hidden text-white select-none max-[560px]:h-[102rem]"
+      className="relative h-[96.8rem] w-full overflow-hidden text-white select-none"
     >
-      {/* Lightweight Open-Sky Atmosphere: upper-right daylight glow, subtle clouds, corner bird silhouettes & horizon haze */}
+      {/* Lightweight Open-Sky & Nature Atmosphere: daylight glow, sunbeams, clouds, corner birds, horizon haze & breeze petals */}
       <div
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 54%)',
+            'radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 30%, transparent 56%)',
         }}
         className="pointer-events-none absolute inset-0 z-0"
       />
+      {/* Soft diagonal sunbeams from upper-right sky */}
       <div
         aria-hidden="true"
-        className="fm-cloud-a pointer-events-none absolute top-[9rem] left-[-6rem] z-0 h-[14rem] w-[42rem] rounded-full bg-white/14 blur-3xl"
+        style={{
+          background:
+            'linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 75%)',
+          transform: 'rotate(-16deg)',
+        }}
+        className="pointer-events-none absolute -top-[10rem] right-[-6rem] z-0 h-[54rem] w-[26rem] blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        style={{
+          background:
+            'linear-gradient(125deg, rgba(255, 255, 255, 0.1) 0%, transparent 70%)',
+          transform: 'rotate(-20deg)',
+        }}
+        className="pointer-events-none absolute -top-[6rem] right-[14rem] z-0 h-[48rem] w-[16rem] blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[9rem] left-[-6rem] z-0 h-[14rem] w-[42rem] rounded-full bg-white/15 blur-3xl"
       />
       <div
         aria-hidden="true"
@@ -336,7 +355,7 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
         aria-hidden="true"
         viewBox="0 0 80 32"
         fill="none"
-        className="pointer-events-none absolute top-[15rem] right-[8rem] z-0 w-[6.5rem] opacity-20 max-[560px]:hidden"
+        className="pointer-events-none absolute top-[15rem] right-[8rem] z-0 w-[6.5rem] opacity-22 max-[560px]:hidden"
       >
         <path d="M12 18 Q18 11 24 18 Q30 11 36 18" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
       </svg>
@@ -347,6 +366,30 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
         }}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[28rem]"
       />
+
+      {/* Breeze-carried pink blossom petals & warm pollen motes over the grass horizon */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-25 overflow-hidden">
+        <span
+          style={{ animationDelay: '0s' }}
+          className="fm-petal-a absolute bottom-[22rem] left-[8%] h-[0.7rem] w-[1.15rem] rounded-full bg-[#FBCFE8]/80 blur-[0.4px]"
+        />
+        <span
+          style={{ animationDelay: '-5s' }}
+          className="fm-petal-b absolute bottom-[18rem] left-[28%] h-[0.55rem] w-[0.55rem] rounded-full bg-[#FEF9C3]/75 blur-[0.5px]"
+        />
+        <span
+          style={{ animationDelay: '-9s' }}
+          className="fm-petal-a absolute bottom-[24rem] left-[48%] h-[0.65rem] w-[1.05rem] rounded-full bg-[#FBCFE8]/75 blur-[0.4px]"
+        />
+        <span
+          style={{ animationDelay: '-3s' }}
+          className="fm-petal-b absolute bottom-[16rem] left-[66%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/80 blur-[0.4px]"
+        />
+        <span
+          style={{ animationDelay: '-12s' }}
+          className="fm-petal-a absolute bottom-[20rem] left-[78%] h-[0.6rem] w-[1rem] rounded-full bg-[#F9A8D4]/75 blur-[0.4px]"
+        />
+      </div>
 
       {/* Simplified Top Navbar (6.6rem tall) */}
       <header className="relative z-40 mx-auto flex h-[6.6rem] w-full items-center justify-between px-[1.4rem] sm:px-[3.2rem]">
@@ -478,10 +521,10 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
         </p>
       </div>
 
-      {/* Authentic Light-Only KRYTH Desktop App Window (z-20 cleanly framed above grass horizon) */}
+      {/* Authentic Light-Only KRYTH Desktop App Window (z-10 behind rolling WebGL grass hills z-20) */}
       <div
         id="workspace-canvas"
-        className="fm-dash-rise absolute left-1/2 top-[41.2rem] z-20 w-[104rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[46.5rem] max-[560px]:w-[42rem]"
+        className="fm-dash-rise absolute left-1/2 top-[41.8rem] z-10 w-[104rem] -translate-x-1/2 max-[900px]:w-[74rem] max-[560px]:top-[47.5rem] max-[560px]:w-[42rem]"
       >
         <div
           ref={dashRef}

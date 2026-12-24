@@ -186,13 +186,58 @@
   animation: fm-cloud-b 68s ease-in-out infinite;
 }
 
+/* Gentle floating breeze petals & pollen motes */
+@keyframes fm-petal-drift-a {
+  0% {
+    transform: translate3d(-4rem, 1rem, 0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.72;
+  }
+  85% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(26rem, -7rem, 0) rotate(140deg);
+    opacity: 0;
+  }
+}
+
+@keyframes fm-petal-drift-b {
+  0% {
+    transform: translate3d(-2rem, -1rem, 0) rotate(15deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(22rem, -5rem, 0) rotate(-120deg);
+    opacity: 0;
+  }
+}
+
+.fm-petal-a {
+  animation: fm-petal-drift-a 16s linear infinite;
+}
+
+.fm-petal-b {
+  animation: fm-petal-drift-b 21s linear infinite;
+}
+
 /* Reduced motion safety */
 @media (prefers-reduced-motion: reduce) {
   .fm-rise,
   .fm-dash-rise,
   .fm-marquee-track,
   .fm-cloud-a,
-  .fm-cloud-b {
+  .fm-cloud-b,
+  .fm-petal-a,
+  .fm-petal-b {
     animation: none !important;
   }
   html {
