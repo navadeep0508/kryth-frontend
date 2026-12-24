@@ -302,180 +302,117 @@ export function HeroSection({ onOpenDocs }: HeroSectionProps) {
       }}
       className="relative h-[96.8rem] w-full overflow-hidden text-white select-none"
     >
-      {/* Lightweight Open-Sky & Nature Atmosphere: daylight glow, sunbeams, clouds, corner birds, horizon haze & breeze petals */}
+      {/* Open-Sky & Meadow Atmosphere: dappled corner clouds, distant birds, morning horizon mist, breeze lines, pollen motes & pale wildflowers */}
       <div
         aria-hidden="true"
         style={{
           background:
-            'radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.08) 30%, transparent 56%)',
+            'radial-gradient(circle at 88% 10%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 54%)',
         }}
         className="pointer-events-none absolute inset-0 z-0"
       />
-      {/* Soft diagonal sunbeams from upper-right sky */}
+
+      {/* Slow-drifting dappled clouds (8–14% opacity) tucked in upper-left & upper-right sky */}
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[8rem] -left-[8rem] z-0 h-[13rem] w-[44rem] rounded-full bg-white/12 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-b pointer-events-none absolute top-[14rem] -right-[6rem] z-0 h-[15rem] w-[48rem] rounded-full bg-white/14 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="fm-cloud-a pointer-events-none absolute top-[26rem] -left-[10rem] z-0 h-[11rem] w-[36rem] rounded-full bg-white/8 blur-3xl max-[560px]:hidden"
+      />
+
+      {/* Tiny minimalist single-stroke distant birds (15–25% opacity) in outer upper corners */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 110 36"
+        fill="none"
+        className="pointer-events-none absolute top-[9.5rem] left-[4.8rem] z-0 w-[8rem] opacity-22 max-[560px]:hidden"
+      >
+        <path d="M8 18 Q14 11 20 18 Q26 11 32 18" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M58 10 Q62 5 66 10 Q70 5 74 10" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 80 30"
+        fill="none"
+        className="pointer-events-none absolute top-[11.5rem] right-[5.5rem] z-0 w-[6.5rem] opacity-18 max-[560px]:hidden"
+      >
+        <path d="M16 17 Q21 11 26 17 Q31 11 36 17" stroke="white" strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+
+      {/* Horizon mist / morning haze gradient behind grass ridge for aerial depth */}
       <div
         aria-hidden="true"
         style={{
           background:
-            'linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 45%, transparent 75%)',
-          transform: 'rotate(-16deg)',
+            'linear-gradient(to top, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.1) 46%, transparent 100%)',
         }}
-        className="pointer-events-none absolute -top-[10rem] right-[-6rem] z-0 h-[54rem] w-[26rem] blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        style={{
-          background:
-            'linear-gradient(125deg, rgba(255, 255, 255, 0.1) 0%, transparent 70%)',
-          transform: 'rotate(-20deg)',
-        }}
-        className="pointer-events-none absolute -top-[6rem] right-[14rem] z-0 h-[48rem] w-[16rem] blur-2xl"
-      />
-      <div
-        aria-hidden="true"
-        className="fm-cloud-a pointer-events-none absolute top-[9rem] left-[-6rem] z-0 h-[14rem] w-[42rem] rounded-full bg-white/15 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="fm-cloud-b pointer-events-none absolute top-[18rem] right-[-4rem] z-0 h-[16rem] w-[48rem] rounded-full bg-white/16 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="fm-cloud-a pointer-events-none absolute top-[34rem] left-[18%] z-0 h-[12rem] w-[36rem] rounded-full bg-white/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="fm-cloud-b pointer-events-none absolute top-[6rem] left-[30%] z-0 h-[9rem] w-[30rem] rounded-full bg-white/10 blur-3xl max-[560px]:hidden"
-      />
-      <div
-        aria-hidden="true"
-        className="fm-cloud-a pointer-events-none absolute top-[26rem] right-[12%] z-0 h-[11rem] w-[34rem] rounded-full bg-white/12 blur-3xl max-[560px]:hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[29rem]"
       />
 
-      {/* Distant layered misted mountain/meadow ridges on the horizon */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 260"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-[16rem] z-0 h-[22rem] w-full opacity-22"
-      >
-        <path
-          d="M0,190 C190,115 360,150 560,120 C760,90 930,145 1130,105 C1270,78 1370,115 1440,130 L1440,260 L0,260 Z"
-          fill="rgba(255, 255, 255, 0.28)"
-        />
-        <path
-          d="M0,215 C220,165 440,195 690,155 C940,115 1180,175 1440,150 L1440,260 L0,260 Z"
-          fill="rgba(220, 238, 255, 0.35)"
-        />
-      </svg>
-
-      {/* Subtle distant soaring birds in upper sky corners */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 120 40"
-        fill="none"
-        className="pointer-events-none absolute top-[11rem] left-[6rem] z-0 w-[9rem] opacity-25 max-[560px]:hidden"
-      >
-        <path d="M6 18 Q13 10 20 18 Q27 10 34 18" stroke="white" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M56 10 Q61 4 66 10 Q71 4 76 10" stroke="white" strokeWidth="1.3" strokeLinecap="round" />
-      </svg>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 110 40"
-        fill="none"
-        className="pointer-events-none absolute top-[15rem] right-[7rem] z-0 w-[8.5rem] opacity-22 max-[560px]:hidden"
-      >
-        <path d="M12 18 Q18 11 24 18 Q30 11 36 18" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
-        <path d="M58 26 Q63 20 68 26 Q73 20 78 26" stroke="white" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M82 14 Q86 9 90 14 Q94 9 98 14" stroke="white" strokeWidth="1.1" strokeLinecap="round" />
-      </svg>
-      <div
-        aria-hidden="true"
-        style={{
-          background: 'linear-gradient(to top, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 45%, transparent 100%)',
-        }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[28rem]"
-      />
-
-      {/* Breeze-carried pink blossom petals, green leaves, dandelion wisps, sun motes & butterflies */}
+      {/* Foreground quiet nature accents: side-edge pollen specks, subtle breeze curves & pale wildflowers along grass */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-25 overflow-hidden">
-        {/* Pink petals & sunlit leaves */}
-        <span
+        {/* Out-of-focus 2–4px white dandelion / pollen specks drifting upward near left & right grass edges */}
+        <span style={{ animationDelay: '0s' }} className="fm-seed absolute bottom-[18rem] left-[4.5%] h-[3px] w-[3px] rounded-full bg-white/80 blur-[0.8px]" />
+        <span style={{ animationDelay: '-4s' }} className="fm-seed absolute bottom-[21rem] left-[9%] h-[4px] w-[4px] rounded-full bg-white/70 blur-[1px]" />
+        <span style={{ animationDelay: '-9s' }} className="fm-seed absolute bottom-[16rem] left-[13%] h-[2.5px] w-[2.5px] rounded-full bg-white/75 blur-[0.7px]" />
+        <span style={{ animationDelay: '-2.5s' }} className="fm-seed absolute bottom-[19rem] right-[5.5%] h-[3.5px] w-[3.5px] rounded-full bg-white/80 blur-[0.9px]" />
+        <span style={{ animationDelay: '-7s' }} className="fm-seed absolute bottom-[22rem] right-[10%] h-[2.5px] w-[2.5px] rounded-full bg-white/75 blur-[0.7px]" />
+        <span style={{ animationDelay: '-12s' }} className="fm-seed absolute bottom-[17rem] right-[14%] h-[4px] w-[4px] rounded-full bg-white/65 blur-[1px]" />
+
+        {/* Ultra-thin curved translucent wind lines along the hill crest */}
+        <svg
+          viewBox="0 0 220 36"
+          fill="none"
           style={{ animationDelay: '0s' }}
-          className="fm-petal-a absolute bottom-[22rem] left-[8%] h-[0.7rem] w-[1.15rem] rounded-full bg-[#FBCFE8]/85 blur-[0.3px]"
-        />
-        <span
-          style={{ animationDelay: '-5s' }}
-          className="fm-petal-b absolute bottom-[18rem] left-[28%] h-[0.55rem] w-[0.55rem] rounded-full bg-[#FEF9C3]/80 blur-[0.4px]"
-        />
-        <span
-          style={{ animationDelay: '-9s' }}
-          className="fm-petal-a absolute bottom-[24rem] left-[48%] h-[0.65rem] w-[1.05rem] rounded-full bg-[#FBCFE8]/78 blur-[0.3px]"
-        />
-        <span
-          style={{ animationDelay: '-3s' }}
-          className="fm-petal-b absolute bottom-[16rem] left-[66%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/85 blur-[0.3px]"
-        />
-        <span
-          style={{ animationDelay: '-12s' }}
-          className="fm-petal-a absolute bottom-[20rem] left-[78%] h-[0.6rem] w-[1rem] rounded-full bg-[#F9A8D4]/80 blur-[0.3px]"
-        />
-        <span
-          style={{ animationDelay: '-7s' }}
-          className="fm-petal-b absolute bottom-[27rem] left-[16%] h-[0.55rem] w-[1.1rem] rounded-[50%_0_50%_0] bg-[#BBF7D0]/75 blur-[0.2px]"
-        />
-        <span
-          style={{ animationDelay: '-14s' }}
-          className="fm-petal-a absolute bottom-[25rem] left-[84%] h-[0.55rem] w-[1.05rem] rounded-[50%_0_50%_0] bg-[#BBF7D0]/70 blur-[0.2px]"
-        />
-
-        {/* Dandelion seed wisps rising on the breeze */}
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          style={{ animationDelay: '-2s' }}
-          className="fm-seed absolute bottom-[20rem] left-[12%] h-[1.8rem] w-[1.8rem] opacity-75 max-[560px]:hidden"
+          className="fm-breeze absolute bottom-[21rem] left-[6%] w-[18rem] max-[560px]:hidden"
         >
-          <path d="M12 10 V22 M12 10 L7 5 M12 10 L17 5 M12 10 L12 4 M12 10 L6 9 M12 10 L18 9" stroke="rgba(255,255,255,0.85)" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M6 22 C64 12, 132 10, 212 18" stroke="rgba(255,255,255,0.22)" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
         <svg
-          viewBox="0 0 24 24"
+          viewBox="0 0 200 32"
           fill="none"
-          style={{ animationDelay: '-11s' }}
-          className="fm-seed absolute bottom-[19rem] right-[18%] h-[1.5rem] w-[1.5rem] opacity-70 max-[560px]:hidden"
+          style={{ animationDelay: '-5.5s' }}
+          className="fm-breeze absolute bottom-[19rem] right-[8%] w-[16rem] max-[560px]:hidden"
         >
-          <path d="M12 10 V21 M12 10 L8 6 M12 10 L16 6 M12 10 L12 5" stroke="rgba(255,255,255,0.8)" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M6 16 C58 8, 128 8, 192 14" stroke="rgba(255,255,255,0.18)" strokeWidth="1.1" strokeLinecap="round" />
         </svg>
 
-        {/* Warm sunlight dust motes twinkling above meadow */}
-        <span style={{ animationDelay: '0s' }} className="fm-mote absolute bottom-[28rem] left-[22%] h-[0.45rem] w-[0.45rem] rounded-full bg-[#FEF08A]/85" />
-        <span style={{ animationDelay: '-1.8s' }} className="fm-mote absolute bottom-[31rem] left-[72%] h-[0.5rem] w-[0.5rem] rounded-full bg-white/85" />
-        <span style={{ animationDelay: '-3.1s' }} className="fm-mote absolute bottom-[25rem] left-[91%] h-[0.4rem] w-[0.4rem] rounded-full bg-[#FBCFE8]/90" />
-
-        {/* Two subtle fluttering butterflies on outer sky-meadow margins */}
-        <div
-          style={{ animationDelay: '-2s' }}
-          className="fm-butterfly absolute bottom-[34rem] left-[7%] opacity-85 max-[760px]:hidden"
-        >
-          <svg viewBox="0 0 28 24" fill="none" className="fm-wing h-[2rem] w-[2.3rem]">
-            <path d="M14 12 C9 4, 2 5, 4 12 C6 16, 11 15, 14 13 Z" fill="rgba(255, 240, 248, 0.9)" />
-            <path d="M14 12 C19 4, 26 5, 24 12 C22 16, 17 15, 14 13 Z" fill="rgba(255, 240, 248, 0.9)" />
-            <path d="M14 13 C10 15, 6 19, 9 21 C11 22, 13 18, 14 14 Z" fill="rgba(251, 207, 232, 0.85)" />
-            <path d="M14 13 C18 15, 22 19, 19 21 C17 22, 15 18, 14 14 Z" fill="rgba(251, 207, 232, 0.85)" />
-            <line x1="14" y1="8" x2="14" y2="18" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-        </div>
-        <div
-          style={{ animationDelay: '-9s' }}
-          className="fm-butterfly absolute bottom-[30rem] right-[8%] opacity-80 max-[760px]:hidden"
-        >
-          <svg viewBox="0 0 28 24" fill="none" className="fm-wing h-[1.7rem] w-[2rem]">
-            <path d="M14 12 C9 4, 2 5, 4 12 C6 16, 11 15, 14 13 Z" fill="rgba(254, 249, 195, 0.88)" />
-            <path d="M14 12 C19 4, 26 5, 24 12 C22 16, 17 15, 14 13 Z" fill="rgba(254, 249, 195, 0.88)" />
-            <path d="M14 13 C10 15, 6 19, 9 21 C11 22, 13 18, 14 14 Z" fill="rgba(255, 255, 255, 0.85)" />
-            <path d="M14 13 C18 15, 22 19, 19 21 C17 22, 15 18, 14 14 Z" fill="rgba(255, 255, 255, 0.85)" />
-            <line x1="14" y1="8" x2="14" y2="18" stroke="rgba(255,255,255,0.9)" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-        </div>
+        {/* Soft white & sky-tinted wildflowers scattered sparingly along bottom grass foreground */}
+        <svg viewBox="0 0 18 18" fill="none" className="absolute bottom-[8.2rem] left-[9%] h-[1.35rem] w-[1.35rem] opacity-65">
+          <circle cx="9" cy="4.5" r="2.1" fill="rgba(255,255,255,0.9)" />
+          <circle cx="13.2" cy="7.8" r="2.1" fill="rgba(224,242,254,0.85)" />
+          <circle cx="11.6" cy="12.6" r="2.1" fill="rgba(255,255,255,0.9)" />
+          <circle cx="6.4" cy="12.6" r="2.1" fill="rgba(224,242,254,0.85)" />
+          <circle cx="4.8" cy="7.8" r="2.1" fill="rgba(255,255,255,0.9)" />
+          <circle cx="9" cy="9" r="1.4" fill="rgba(254,249,195,0.9)" />
+        </svg>
+        <svg viewBox="0 0 18 18" fill="none" className="absolute bottom-[10.8rem] left-[24%] h-[1.1rem] w-[1.1rem] opacity-55 max-[560px]:hidden">
+          <circle cx="9" cy="4.8" r="1.9" fill="rgba(224,242,254,0.9)" />
+          <circle cx="13" cy="8.2" r="1.9" fill="rgba(255,255,255,0.88)" />
+          <circle cx="11.4" cy="12.4" r="1.9" fill="rgba(224,242,254,0.9)" />
+          <circle cx="6.6" cy="12.4" r="1.9" fill="rgba(255,255,255,0.88)" />
+          <circle cx="5" cy="8.2" r="1.9" fill="rgba(224,242,254,0.9)" />
+        </svg>
+        <svg viewBox="0 0 18 18" fill="none" className="absolute bottom-[9.4rem] right-[21%] h-[1.2rem] w-[1.2rem] opacity-60 max-[560px]:hidden">
+          <circle cx="9" cy="4.6" r="2" fill="rgba(255,255,255,0.9)" />
+          <circle cx="13.1" cy="8" r="2" fill="rgba(224,242,254,0.85)" />
+          <circle cx="11.5" cy="12.5" r="2" fill="rgba(255,255,255,0.9)" />
+          <circle cx="6.5" cy="12.5" r="2" fill="rgba(224,242,254,0.85)" />
+          <circle cx="4.9" cy="8" r="2" fill="rgba(255,255,255,0.9)" />
+        </svg>
+        <svg viewBox="0 0 18 18" fill="none" className="absolute bottom-[7.4rem] right-[8%] h-[1.3rem] w-[1.3rem] opacity-65">
+          <circle cx="9" cy="4.6" r="2" fill="rgba(224,242,254,0.9)" />
+          <circle cx="13.1" cy="8" r="2" fill="rgba(255,255,255,0.9)" />
+          <circle cx="11.5" cy="12.5" r="2" fill="rgba(224,242,254,0.9)" />
+          <circle cx="6.5" cy="12.5" r="2" fill="rgba(255,255,255,0.9)" />
+          <circle cx="4.9" cy="8" r="2" fill="rgba(224,242,254,0.9)" />
+        </svg>
       </div>
 
       {/* Simplified Top Navbar (6.6rem tall) */}

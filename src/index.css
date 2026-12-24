@@ -222,83 +222,53 @@
 }
 
 .fm-petal-a {
-  animation: fm-petal-drift-a 16s linear infinite;
+  animation: fm-petal-drift-a 18s linear infinite;
 }
 
 .fm-petal-b {
-  animation: fm-petal-drift-b 21s linear infinite;
+  animation: fm-petal-drift-b 24s linear infinite;
 }
 
-/* Gentle butterfly flight & wing flutter */
-@keyframes fm-butterfly-float {
+@keyframes fm-breeze-fade {
   0% {
-    transform: translate3d(0, 0, 0) rotate(-4deg);
+    transform: translate3d(-3rem, 0, 0);
+    opacity: 0;
   }
-  33% {
-    transform: translate3d(3.2rem, -2.4rem, 0) rotate(5deg);
+  30% {
+    opacity: 0.75;
   }
-  66% {
-    transform: translate3d(5.8rem, -0.8rem, 0) rotate(-2deg);
+  70% {
+    opacity: 0.65;
   }
   100% {
-    transform: translate3d(0, 0, 0) rotate(-4deg);
-  }
-}
-
-@keyframes fm-wing-flutter {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  50% {
-    transform: scaleX(0.45);
+    transform: translate3d(8rem, -0.6rem, 0);
+    opacity: 0;
   }
 }
 
 @keyframes fm-seed-rise {
   0% {
-    transform: translate3d(0, 2rem, 0) rotate(0deg);
+    transform: translate3d(0, 1.5rem, 0);
     opacity: 0;
   }
-  20% {
-    opacity: 0.72;
+  25% {
+    opacity: 0.75;
   }
   80% {
-    opacity: 0.6;
+    opacity: 0.55;
   }
   100% {
-    transform: translate3d(14rem, -12rem, 0) rotate(24deg);
+    transform: translate3d(4rem, -9rem, 0);
     opacity: 0;
   }
 }
 
-@keyframes fm-mote-twinkle {
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.15);
-  }
-}
-
-.fm-butterfly {
-  animation: fm-butterfly-float 15s ease-in-out infinite;
-}
-
-.fm-wing {
-  transform-origin: center;
-  animation: fm-wing-flutter 0.55s ease-in-out infinite;
+.fm-breeze {
+  animation: fm-breeze-fade 12s ease-in-out infinite;
 }
 
 .fm-seed {
-  animation: fm-seed-rise 19s ease-out infinite;
-}
-
-.fm-mote {
-  animation: fm-mote-twinkle 4.5s ease-in-out infinite;
+  animation: fm-seed-rise 16s ease-out infinite;
 }
 
 /* Reduced motion safety */
@@ -310,10 +280,8 @@
   .fm-cloud-b,
   .fm-petal-a,
   .fm-petal-b,
-  .fm-butterfly,
-  .fm-wing,
-  .fm-seed,
-  .fm-mote {
+  .fm-breeze,
+  .fm-seed {
     animation: none !important;
   }
   html {
