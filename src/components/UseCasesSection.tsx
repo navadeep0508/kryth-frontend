@@ -117,7 +117,7 @@ const AUDIT_LOGS: Record<
 
 export function UseCasesSection() {
   // === CARD 1: SAFE FILE EDITS & ONE-CLICK UNDO PHYSICS TOY ===
-  const card1Ref = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLDivElement>(null);
   const [discPositions, setDiscPositions] = useState({
     ax: 13.5,
     ay: 10.2,
@@ -223,7 +223,7 @@ export function UseCasesSection() {
   };
 
   const handleCard1PointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    const rect = card1Ref.current?.getBoundingClientRect();
+    const rect = trayRef.current?.getBoundingClientRect();
     if (!rect) return;
     const rx = toRem(e.clientX - rect.left);
     const ry = toRem(e.clientY - rect.top);
@@ -232,16 +232,22 @@ export function UseCasesSection() {
     p.cursorRemX = rx;
     p.cursorRemY = ry;
 
+    const trayW = toRem(rect.width);
+    const trayH = toRem(rect.height);
+    const margin = 4.8;
+    const clampX = (v: number) => Math.max(margin, Math.min(trayW - margin, v));
+    const clampY = (v: number) => Math.max(margin, Math.min(trayH - margin, v));
+
     if (p.grabbed === 'A') {
       p.vxA = (rx - p.ax) * 0.4;
       p.vyA = (ry - p.ay) * 0.4;
-      p.ax = Math.max(5, Math.min(36, rx));
-      p.ay = Math.max(5, Math.min(26, ry));
+      p.ax = clampX(rx);
+      p.ay = clampY(ry);
     } else if (p.grabbed === 'B') {
       p.vxB = (rx - p.bx) * 0.4;
       p.vyB = (ry - p.by) * 0.4;
-      p.bx = Math.max(5, Math.min(36, rx));
-      p.by = Math.max(5, Math.min(26, ry));
+      p.bx = clampX(rx);
+      p.by = clampY(ry);
     }
   };
 
@@ -252,10 +258,10 @@ export function UseCasesSection() {
 
   // === CARD 2: BUILT-IN SIDE BROWSER & APPROVAL FLOW ===
   const card2Ref = useRef<HTMLDivElement>(null);
+  const followerRef = useRef<HTMLDivElement>(null);
+  const followerTargetRef = useRef({ x: 16, y: 12, show: false });
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
   const [idlePulseStep, setIdlePulseStep] = useState(0);
-  const [followerPos, setFollowerPos] = useState({ x: 46, y: 40 });
-  const followerTargetRef = useRef({ x: 46, y: 40, inside: false });
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -266,13 +272,18 @@ export function UseCasesSection() {
 
   useEffect(() => {
     let rafId = 0;
-    let cx = 46;
-    let cy = 40;
+    let cx = followerTargetRef.current.x;
+    let cy = followerTargetRef.current.y;
     const loop = () => {
       const tgt = followerTargetRef.current;
-      cx += (tgt.x - cx) * 0.1;
-      cy += (tgt.y - cy) * 0.1;
-      setFollowerPos({ x: cx, y: cy });
+      cx += (tgt.x - cx) * 0.16;
+      cy += (tgt.y - cy) * 0.16;
+      const el = followerRef.current;
+      if (el) {
+        el.style.left = `${cx}%`;
+        el.style.top = `${cy}%`;
+        el.style.opacity = tgt.show ? '1' : '0';
+      }
       rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
@@ -282,18 +293,20 @@ export function UseCasesSection() {
   const handleCard2PointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const rect = card2Ref.current?.getBoundingClientRect();
     if (!rect) return;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
+    const nx = ((e.clientX - rect.left) / rect.width) * 100;
+    const ny = ((e.clientY - rect.top) / rect.height) * 100;
+    const target = e.target as Element | null;
+    const overText = !!target?.closest('[data-card2-text]');
     followerTargetRef.current = {
-      x: Math.max(12, Math.min(82, nx * 100)),
-      y: Math.max(18, Math.min(44, ny * 100)),
-      inside: true,
+      x: Math.max(9, Math.min(66, nx)),
+      y: Math.max(7, Math.min(84, ny)),
+      show: !overText,
     };
   };
 
   const handleCard2PointerLeave = () => {
     setHoveredStep(null);
-    followerTargetRef.current = { x: 46, y: 40, inside: false };
+    followerTargetRef.current = { ...followerTargetRef.current, show: false };
   };
 
   const badgeText =
@@ -337,7 +350,6 @@ export function UseCasesSection() {
         <div className="mt-[5.2rem] grid grid-cols-1 gap-[2.1rem] min-[901px]:grid-cols-[49.8fr_84.2fr]">
           {/* CARD 1: SAFE FILE EDITS & ONE-CLICK UNDO */}
           <div
-            ref={card1Ref}
             onPointerMove={handleCard1PointerMove}
             onPointerLeave={handleCard1PointerLeave}
             style={{
@@ -360,7 +372,7 @@ export function UseCasesSection() {
               <circle cx="250" cy="180" r="210" stroke="rgba(255,255,255,0.12)" />
             </svg>
 
-            <div className="relative h-[23.5rem] w-full">
+            <div ref={trayRef} className="relative h-[23.5rem] w-full">
               <div
                 aria-hidden="true"
                 style={{
@@ -445,20 +457,36 @@ export function UseCasesSection() {
             }}
             className="fm-card-dots relative flex min-h-[44.6rem] flex-col justify-between overflow-hidden p-[3.2rem] text-white select-none"
           >
+            {/* Cursor-following KRYTH status bubble (hidden over text and steps) */}
             <div
+              ref={followerRef}
               aria-hidden="true"
-              className="pointer-events-none absolute top-[2.4rem] right-[2.4rem] h-[12rem] w-[20rem] border border-white/18 max-[760px]:hidden"
-            />
+              style={{ left: '16%', top: '12%' }}
+              className="pointer-events-none absolute z-30 hidden -translate-x-1 -translate-y-1 items-start gap-[0.5rem] opacity-0 transition-opacity duration-150 min-[761px]:flex"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#0B0B0F" stroke="#FFFFFF" strokeWidth="1.5" />
+              </svg>
+              <div className="inline-flex items-center gap-[0.65rem] rounded-full bg-[#0B0B0F] py-[0.35rem] pl-[0.35rem] pr-[1.15rem] text-[1.15rem] font-medium text-white shadow-lg">
+                <span className="flex h-[2.1rem] w-[2.1rem] items-center justify-center rounded-full bg-white p-[0.25rem]">
+                  <img src="/brand/kryth-logo.png" alt="" className="h-full w-full object-contain" />
+                </span>
+                <span className="text-[1.08rem]">{badgeText}</span>
+              </div>
+            </div>
 
-            {/* 3-Step Flow: horizontal scrollable */}
-            <div className="relative z-20 mt-[1rem] flex flex-row items-start gap-x-[2.5rem] overflow-x-auto pb-[1rem] px-[3.5rem]">
+            {/* 3-Step Flow: stacked on small screens, three columns on wide screens */}
+            <div
+              data-card2-text
+              className="relative z-20 mt-[1rem] flex flex-col gap-[1rem] min-[1000px]:flex-row min-[1000px]:items-stretch"
+            >
               <div
                 onMouseEnter={() => setHoveredStep(0)}
                 onMouseLeave={() => setHoveredStep(null)}
                 style={{
                   transform: hoveredStep === 0 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[22rem] ${
+                className={`min-w-0 flex-1 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
                   hoveredStep === 0
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -479,10 +507,10 @@ export function UseCasesSection() {
                 </div>
               </div>
 
-              {/* Connector 1: vertical on mobile, horizontal on desktop */}
+              {/* Connector 1: vertical on small screens, horizontal on wide screens */}
               <div
                 aria-hidden="true"
-                className="relative mx-auto h-[2px] w-[4.2rem] shrink-0 bg-white/30 self-center mt-[1rem]"
+                className="relative h-[1.8rem] w-[2px] shrink-0 self-center bg-white/30 min-[1000px]:h-[2px] min-[1000px]:w-[2.2rem]"
               >
                 <span
                   className={`absolute inset-0 bg-white transition-opacity duration-300 ${
@@ -499,7 +527,7 @@ export function UseCasesSection() {
                 style={{
                   transform: hoveredStep === 1 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[24rem] ${
+                className={`min-w-0 flex-1 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
                   hoveredStep === 1
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -520,10 +548,10 @@ export function UseCasesSection() {
                 </div>
               </div>
 
-              {/* Connector 2: vertical on mobile, horizontal on desktop */}
+              {/* Connector 2: vertical on small screens, horizontal on wide screens */}
               <div
                 aria-hidden="true"
-                className="relative mx-auto h-[2px] w-[4.2rem] shrink-0 bg-white/30 self-center mt-[1rem]"
+                className="relative h-[1.8rem] w-[2px] shrink-0 self-center bg-white/30 min-[1000px]:h-[2px] min-[1000px]:w-[2.2rem]"
               >
                 <span
                   className={`absolute inset-0 bg-white transition-opacity duration-300 ${
@@ -540,7 +568,7 @@ export function UseCasesSection() {
                 style={{
                   transform: hoveredStep === 2 ? 'translateX(0.4rem)' : 'translateX(0)',
                 }}
-                className={`shrink-0 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 w-[25rem] ${
+                className={`min-w-0 flex-1 border p-[1.3rem] backdrop-blur-sm transition-[transform,background-color,border-color] duration-200 ${
                   hoveredStep === 2
                     ? 'border-white/75 bg-white text-[#111827]'
                     : 'border-white/28 bg-[#0C256D]/55 text-white'
@@ -572,26 +600,7 @@ export function UseCasesSection() {
               </div>
             </div>
 
-            <div
-              aria-hidden="true"
-              style={{
-                left: `${followerPos.x}%`,
-                top: `${followerPos.y}%`,
-              }}
-              className="pointer-events-none absolute z-30 hidden -translate-x-1 -translate-y-1 items-start gap-[0.5rem] min-[761px]:flex"
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                <path d="M4 3L19 11L12.5 13L10 19.5L4 3Z" fill="#0B0B0F" stroke="#FFFFFF" strokeWidth="1.5" />
-              </svg>
-              <div className="inline-flex items-center gap-[0.65rem] rounded-full bg-[#0B0B0F] py-[0.35rem] pl-[0.35rem] pr-[1.15rem] text-[1.15rem] font-medium text-white shadow-lg">
-                <span className="flex h-[2.1rem] w-[2.1rem] items-center justify-center rounded-full bg-white p-[0.25rem]">
-                  <img src="/brand/kryth-logo.png" alt="" className="h-full w-full object-contain" />
-                </span>
-                <span className="text-[1.08rem]">{badgeText}</span>
-              </div>
-            </div>
-
-            <div className="relative z-20 mx-auto mt-[3.2rem] max-w-[52rem] text-center min-[761px]:mt-[6rem]">
+            <div data-card2-text className="relative z-20 mx-auto mt-[2rem] max-w-[52rem] text-center">
               <h3 className="text-[2.5rem] font-medium tracking-[-0.02em] text-white">
                 Built-in Side Browser
               </h3>
